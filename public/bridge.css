@@ -1,0 +1,62 @@
+:is(#bridge-study,#amp-study,#op-study,#logic-study) {
+    grid-area:1/1/3/2; min-width:0; min-height:0; display:grid;
+    grid-template-rows:auto auto minmax(0,1fr) auto auto;
+    background:#fafbf5; color:#193f37; font-size:13px;
+    --edge:clamp(8px,2vw,32px); --gap:clamp(6px,1.6vh,18px);
+}
+:is(#bridge-study,#amp-study,#op-study,#logic-study) :is(nav,footer,.br-title,.br-controls) {
+    display:flex;align-items:center;gap:8px;padding:var(--gap) var(--edge);
+}
+:is(#bridge-study,#amp-study,#op-study,#logic-study) nav {background:white;border-bottom:1px solid #dae5dd}
+:is(#bridge-study,#amp-study,#op-study,#logic-study) button {
+    background:#e7efe8;color:inherit;border:0;border-radius:7px;
+    padding:8px 12px;font-size:13px;font-weight:600;white-space:nowrap;
+}
+:is(#bridge-study,#amp-study,#op-study,#logic-study) button:hover {filter:brightness(.94)}
+:is(#bridge-study,#amp-study,#op-study,#logic-study) button[aria-pressed=true] {background:#155646;color:white}
+#br-reset,#br-state,:is(#br-check,#amp-check,#op-check,#logic-check) {margin-left:auto}
+.br-title h2 {font:bold clamp(18px,2.5vw,34px) Georgia;margin:0}
+#br-state,#br-step {color:#126c58;white-space:nowrap}
+.br-panels {display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-inline:var(--edge);min-height:0}
+.br-circuit,.br-scope {border-radius:14px;display:grid;min-height:0;min-width:0;padding:12px}
+.br-circuit {background:#edf3eb;grid-template-rows:minmax(0,1fr) auto;text-align:center}
+.br-circuit svg {width:100%;height:100%;color:#68837a}
+.br-circuit small {font-size:12px}
+#br-diodes g {cursor:pointer;color:#46695f}
+#br-diodes g.active,#br-flow {color:#008361}
+#br-diodes g[aria-pressed=true] {color:#c53723}
+#br-diodes g:is(:hover,:focus) rect {stroke-width:4}
+#br-flow {stroke:currentColor;stroke-width:4;stroke-dasharray:9 5;animation:br-path .6s linear infinite}
+@keyframes br-path {to {stroke-dashoffset:-28}}
+@media(prefers-reduced-motion:reduce){#br-flow{animation:none}}
+.br-scope {background:#103c34;color:#dfefe8;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;font-size:12px}
+.br-scope>div {display:flex;justify-content:space-between}
+.br-scope span:first-child {color:#82ded4}
+.br-scope span:nth-child(2),.br-values b {color:#ffcb71}
+.br-chart {position:relative}
+.br-chart canvas {position:absolute;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.br-values b {display:block;font:bold clamp(14px,1.5vw,24px) monospace;margin-top:4px}
+.br-values span {color:#dfefe8!important}
+.br-controls label {flex:1;min-width:0;font-size:12px}
+.br-controls output {float:right;font-weight:bold}
+.br-controls input {display:block;width:100%;accent-color:#146450;margin:7px 0 0;cursor:pointer}
+:is(#bridge-study,#amp-study,#op-study,#logic-study) footer {background:#eaf1e8;border-top:1px solid #dae5dd}
+:is(#bridge-study,#amp-study,#op-study,#logic-study) :is(#br-check,#amp-check,#op-check,#logic-check) {background:#ffb34e}
+@media(max-width:740px){:is(#bridge-study,#amp-study,#op-study,#logic-study){grid-row:1}}
+@media(max-width:560px){
+    .br-panels {grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+    :is(#bridge-study,#amp-study,#op-study,#logic-study) button {padding:7px;font-size:12px}
+    :is(#bridge-study,#amp-study,#op-study,#logic-study) :is(nav,footer,.br-controls) {gap:4px}
+    .br-controls output {float:none;display:block}
+}
+@media(max-width:560px),(max-height:520px){
+    :is(#bridge-study,#amp-study,#op-study,#logic-study) {--gap:4px;font-size:11px}
+    .br-scope,.br-circuit {padding:6px;gap:3px;font-size:11px}
+    .br-title h2 {font-size:16px}
+    .br-controls label,.br-circuit small {font-size:11px}
+    .br-controls input,.br-values b {margin-top:1px}
+}
+@media(max-height:520px){
+    :is(#bridge-study,#amp-study,#op-study,#logic-study) button {padding:5px 8px;font-size:12px}
+    .br-controls output {float:none;display:block}
+}

@@ -1,0 +1,85 @@
+﻿#measurements {
+    grid-area: 1 / 1 / 3 / 2;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0,1fr) auto;
+    background: #fafbf5;
+    color: #193f37;
+    --space: clamp(6px,1.3vh,16px);
+    --edge: clamp(10px,2vw,32px);
+    font-size: 13px;
+}
+#measurements :is(nav,footer,.instrument-bar,.settings,.probe-select,#terminals) {
+    display:flex; align-items:center; gap:10px;
+}
+#measurements nav, #measurements footer {
+    padding: var(--space) var(--edge);
+    border-block: 1px solid #dbe4db;
+    background:white;
+}
+#measurements :is(button,select) {
+    border:0; border-radius:7px; background:#e9f0e9; padding:8px 12px;
+    font-size:13px; font-weight:600; color:inherit;
+}
+#measurements select { border:1px solid #ccd9ce; background:white; padding:6px; }
+#measurements button:hover { background:#d4e5da; }
+#measurements [aria-pressed=true] { background:#155646; color:white; }
+#measure-reset { margin-left:auto; }
+#measurements .instrument {
+    display:flex; flex-direction:column; min-height:0; min-width:0;
+    width:min(100%,1100px); margin-inline:auto;
+    padding:var(--space) var(--edge); gap:var(--space);
+}
+#measurements :is(h2,h3,p) { margin:0; }
+#measurements :is(h2,h3) { margin-right:auto; font: bold clamp(17px,2vw,24px) Georgia,serif; }
+#measurements .trace, #measurements .lcd {
+    flex:1; min-height:0; border-radius:12px; overflow:hidden;
+    background:#103c34; box-shadow: inset 0 0 24px #061f1e70;
+}
+#trace { width:100%; height:100%; display:block; touch-action:none; }
+#scope-data { font:600 13px Consolas,monospace; text-align:center; color:#176350; }
+#measurements .settings label { flex:1; min-width:0; font-size:12px; font-weight:600; }
+#measurements .settings :is(select,input) { display:block; width:100%; margin:4px 0 0; accent-color:#176451; }
+#measurements .settings output { color:#a3470a; font-family:Consolas,monospace; }
+#measurements .settings + .instrument-bar { border-top:1px solid #d7e1d5; padding-top:var(--space); }
+#measurements footer { justify-content:space-between; background:#eaf1e8; }
+#measure-progress { font-size:11px; color:#416759; letter-spacing:.07em; text-transform:uppercase; }
+#measurements #measure-task { margin-top:3px; }
+#measurements #measure-check { background:#ffb34e; white-space:nowrap; }
+#measurements .lcd { display:grid; align-content:center; justify-items:center; gap:6px; color:#d5e8dc; }
+#meter-value { font:600 clamp(26px,6vh,68px) Consolas,monospace; color:#ffd28a; }
+#meter-source { letter-spacing:.09em; text-transform:uppercase; }
+#probe-bench { padding:var(--space); background:radial-gradient(#cbd7cc 1px, transparent 1px) 0 0/18px 18px,#f1f5ec; border:1px solid #dbe3d7; border-radius:10px; text-align:center; }
+#measurements :is(.probe-select,#terminals) { justify-content:center; }
+#measurements #terminals { gap:0; margin:clamp(9px,2vh,26px) 0; }
+#terminals span { width:22%; border-block:2px solid #62756e; background:#fffdf2; padding:5px 0; font:600 12px Consolas,monospace; }
+#measurements #terminals button { background:white; border:2px solid #72857d; min-width:48px; }
+#measurements #red-lead[aria-pressed=true], #measurements #terminals .red { background:#ad382e; color:white; border-color:#ad382e; }
+#measurements #black-lead[aria-pressed=true], #measurements #terminals .black { background:#202a2e; color:white; border-color:#202a2e; }
+#measurements #terminals .both { background:linear-gradient(120deg,#ad382e 50%,#202a2e 50%); color:white; }
+#probe-help { font-size:12px; }
+@media(max-width:360px) {
+    #measurements .instrument-bar h2 {font-size:13px}
+    #measurements .instrument-bar select {max-width:85px}
+    #measurements .instrument-bar button {padding-inline:3px}
+}
+@media(max-width:740px) {
+    #measurements { grid-row:1; }
+}
+@media(max-width:550px), (max-height:600px) {
+    #measurements { --space:6px; --edge:8px; font-size:12px; }
+    #measurements :is(button,select) { padding:7px 5px; font-size:11px; }
+    #measurements :is(nav,.instrument-bar,.settings,footer) { gap:4px; }
+    #measurements :is(h2,h3) { font-size:15px; }
+    #measurements .settings label, #scope-data { font-size:11px; }
+    #meter-detail { font-size:11px; text-align:center; }
+}
+@media(max-height:480px) {
+    #measurements { --space:3px; }
+    #measurements :is(button,select) { padding-block:3px; }
+    #measurements .settings label { display:flex; align-items:center; gap:4px; }
+    #measurements .settings :is(input,select) { width:45%; margin:0; }
+    #measurements #terminals { margin:4px 0; }
+    #measure-progress { display:none; }
+}

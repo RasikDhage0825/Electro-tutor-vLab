@@ -1,0 +1,22 @@
+#op-reset,#op-state {margin-left:auto}
+#op-state,#op-step {white-space:nowrap;color:#126c58}
+#op-study[data-clip=true] #op-state {color:#aa3916}
+#op-study .br-scope button {font:600 12px system-ui;padding:2px 5px;background:transparent;color:#82ded4;border:1px solid currentColor}
+#op-study .br-scope #op-out {color:#ffcb71}
+#op-study .br-scope button[aria-pressed=false] {opacity:.55;text-decoration:line-through}
+#op-study .br-scope>div:first-child {align-items:center}
+#op-study .br-values b {font-size:clamp(13px,1.5vw,22px)}
+#op-study .br-controls {gap:12px}
+#op-formula {font-size:14px;font-weight:600}
+.op-res {cursor:pointer;pointer-events:bounding-box;color:#155646}
+.op-res rect {fill:white;stroke:currentColor;stroke-width:2}
+.op-res path {fill:none;stroke:currentColor;stroke-width:2}
+.op-res text {fill:currentColor;text-anchor:middle;font-weight:bold;font-size:14px}
+.op-res:hover rect,.op-res:focus rect,.op-res.selected rect {fill:#ffdb98}
+#op-study .br-controls label:focus-within {color:#007358;font-weight:bold}
+@media(max-width:900px),(max-height:520px){
+    #op-study .br-controls output {float:none;display:block}
+    #op-study .br-controls {gap:6px}
+    #op-formula {font-size:12px}
+    #op-study .br-controls input {height:16px}
+}

@@ -1,0 +1,21 @@
+#amp-reset,#amp-state {margin-left:auto}
+#amp-state,#amp-step {white-space:nowrap;color:#126c58}
+#amp-study[data-clip=true] #amp-state {color:#ac390b}
+#amp-study .br-controls>div {min-width:0;flex:1;font-size:12px}
+#amp-select {background:#e7efe8;border:0;border-radius:4px;font:bold 12px system-ui;color:inherit}
+#amp-parts g {cursor:pointer;color:#355b51;pointer-events:bounding-box}
+#amp-parts g[aria-pressed=true] {color:#007458}
+#amp-parts g[aria-pressed=true] rect {fill:#c8eddd}
+#amp-parts g:is(:focus,:hover) rect {stroke-width:3}
+#amp-study .br-scope button {font:600 12px system-ui;padding:2px 5px;background:transparent;color:#82ded4;border:1px solid currentColor}
+#amp-study .br-scope #amp-out {color:#ffcb71}
+#amp-study .br-scope button[aria-pressed=false] {opacity:.55;text-decoration:line-through}
+#amp-study .br-scope>div:first-child {align-items:center}
+#amp-time {font-variant-numeric:tabular-nums}
+#amp-study canvas {outline-offset:1px}
+@media(max-width:560px),(max-height:520px){
+    #amp-study .br-controls>div {font-size:11px}
+    #amp-select {font-size:11px}
+    #amp-study .br-controls input {height:16px}
+    #amp-study .br-values b {font-size:12px}
+}

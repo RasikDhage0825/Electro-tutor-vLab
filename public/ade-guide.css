@@ -1,0 +1,19 @@
+.ade-guide {
+    margin: 7px 10px 2px;
+    padding: 9px;
+    max-height: 55%;
+    overflow: auto;
+    border: 1px solid #cbdacf;
+    border-radius: 8px;
+    background: #f3f7f0;
+    color: #183f36;
+    font-size: 12px;
+}
+.ade-guide-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.ade-guide-heading button {
+    background: #e3efe6; color: #183f36; border: 1px solid #bdcfc1;
+    border-radius: 5px; padding: 4px 6px; font: inherit; cursor: pointer;
+}
+#ade-guide-step { margin: 6px 0 0; padding: 6px; font-weight: 600; background: #e3efe6; border-radius: 4px; }
+#ade-guide-warning { margin: 6px 0 0; padding: 6px; border-radius: 4px; color: #782d1b; background: #ffe9dc; }
+#ade-guide-reading:not(:empty) { display: block; margin-top: 7px; font-weight: 600; }

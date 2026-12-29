@@ -1,0 +1,465 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Electro-Tutor Workbench</title>
+    <link rel="stylesheet" href="/workbench.css">
+    <script src="/circuit-simulator.js" defer></script>
+    <link rel="stylesheet" href="/library.css">
+    <script defer src="/catalogue.js"></script>
+    <script defer src="/library-waveforms.js"></script>
+    <script defer src="/library-signals.js"></script>
+    <script defer src="/transient.js"></script>
+    <script defer src="/ade-model.js"></script>
+    <script defer src="/ade-practical.js"></script>
+    <link rel="stylesheet" href="/ade-guide.css">
+    <script defer src="/library-digital.js"></script>
+    <script defer src="/library-models.js"></script>
+    <script defer src="/library-symbols.js"></script>
+    <script defer src="/library.js"></script>
+    <script src="/workbench.js" defer></script>
+    <link rel="stylesheet" href="/component-lab.css">
+    <script src="/component-lab.js" defer></script>
+    <link rel="stylesheet" href="/measurements.css">
+    <script defer src="/measurements.js"></script>
+    <link rel="stylesheet" href="/diode.css">
+    <script defer src="/diode-model.js"></script>
+    <script defer src="/diode-lab.js"></script>
+    <link rel="stylesheet" href="/bridge.css">
+    <script defer src="/bridge.js"></script>
+    <link rel="stylesheet" href="/amp.css">
+    <script defer src="/ce-model.js"></script>
+    <script defer src="/amp.js"></script>
+    <link rel="stylesheet" href="/op-study.css">
+    <script defer src="/op-study.js"></script>
+    <link rel="stylesheet" href="/logic-study.css">
+    <script defer src="/logic-study.js"></script>
+</head>
+<body>
+    <header class="app-header">
+        <a class="brand" href="/" aria-label="Electro-Tutor home">
+            <span class="brand-mark" aria-hidden="true">ϟ</span>
+            <span>Electro<span class="brand-accent">Tutor</span></span>
+        </a>
+        <span class="header-divider"></span>
+        <details id="activity-picker">
+            <summary aria-label="Choose lab activity"><span id="activity-name">Free Work</span></summary>
+            <div class="activity-options">
+                <button type="button" data-activity="free" aria-current="true">Free Work</button>
+                <hr>
+                <h2>First Year</h2>
+                <button type="button" data-activity="EXP_1_THEORY">1. Study of Active &amp; Passive Components</button>
+                <button type="button" data-activity="MEASUREMENTS">2. Measurements: CRO, Function Generator &amp; Multimeter</button>
+                <button type="button" data-activity="DIODE_VI">3. V-I Characteristics of PN Junction Diode</button>
+                <button type="button" data-activity="RECTIFIER">4. Rectifier Circuits: Bridge Rectifier DC Supply</button>
+                <button type="button" data-activity="CE_AMPLIFIER">5. CE BJT Amplifier &amp; Gain Calculation</button>
+                <button type="button" data-activity="OPAMP">6. Op-Amp Linear Applications</button>
+                <button type="button" data-activity="LOGIC_GATES">7. Logic Gates &amp; Half/Full Adder</button>
+                <hr>
+                <h2>Second Year – First Sem</h2>
+                <button type="button" data-activity="ADE_DC">1. DC Analysis of a Common-Source Amplifier</button>
+                <button type="button" data-activity="ADE_AC">2. AC Analysis of a Common-Source Amplifier</button>
+            </div>
+        </details>
+        <div class="header-actions">
+            <button class="button" id="parts-toggle" type="button" aria-controls="parts-panel" aria-expanded="false">Parts</button>
+            <button class="button" id="assistant-toggle" type="button" aria-controls="assistant" aria-expanded="true">
+                <span class="spark" aria-hidden="true">✦</span> AI assistant
+            </button>
+            <button class="button primary" id="study-play" hidden aria-controls="component-study" title="Cycle through example settings">▶ Run</button>
+            <button class="button primary" id="measure-play" hidden aria-controls="measurements">▶ Run</button>
+            <button class="button primary" id="pn-play" hidden aria-controls="diode-study" title="Sweep diode voltage">▶ Run</button>
+            <button class="button primary" id="br-play" hidden aria-controls="bridge-study">▶ Run</button>
+            <button class="button primary" id="logic-play" hidden aria-controls="logic-study">▶ Run</button>
+            <button class="button primary" id="op-play" hidden aria-controls="op-study">▶ Run</button>
+            <button class="button primary" id="amp-play" hidden aria-controls="amp-study">▶ Run</button>
+            <button class="button primary" id="run" type="button" aria-pressed="false"><span aria-hidden="true">▷</span> <span id="run-label">Simulate</span></button>
+        </div>
+    </header>
+
+    <main class="layout" id="layout">
+        <aside class="parts-panel" id="parts-panel" aria-labelledby="parts-heading">
+            <div class="tray-tools">
+            <h1 id="parts-heading">Components</h1>
+            <button type="button" id="library-all">All 555</button>
+            <label id="library-filter" hidden>
+                <select id="library-ready" aria-label="Wiring domain" title="Connect parts within one domain">
+                    <option value="">All models</option>
+                    <option value="dc">DC circuits</option>
+                    <option value="digital">Digital logic</option>
+                    <option value="signal">Signals</option>
+                </select>
+            </label>
+            <label class="search">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" id="parts-search" placeholder="Search parts" aria-label="Search components" autocomplete="off">
+            </label>
+
+            <a class="experiments-link" href="/experiments.html">Guided experiments <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="parts-list" id="parts-list"></div>
+        </aside>
+
+        <section class="workbench" aria-label="Circuit workbench">
+            <header class="bench-toolbar">
+                <h2 id="circuit-title">Free Work</h2>
+                <div class="bench-actions">
+                    <button type="button" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>↶</button>
+                    <details class="bench-menu" id="bench-menu">
+                        <summary aria-label="Workbench options" title="Workbench options">···</summary>
+                        <div class="menu-popover">
+                            <button type="button" id="place-scope">Add oscilloscope</button>
+                            <button type="button" id="place-generator">Add function generator</button>
+                            <button type="button" id="bench-zoom">Zoom out for more space</button>
+                            <button type="button" id="load-example">Load LED example</button>
+                            <button type="button" id="load-amplifier">Load 2N7000 amplifier</button>
+                            <button type="button" id="clear">Clear workbench</button>
+                        </div>
+                    </details>
+                </div>
+            </header>
+            <div class="board-frame" id="board-frame">
+                <canvas id="board" tabindex="0" aria-label="Circuit canvas. Choose a part then click to place it. Click two terminals to connect them."></canvas>
+                <p class="board-hint" id="board-hint" aria-live="polite">Click two terminals to connect them</p>
+                <section class="inspector" id="inspector" aria-label="Selected component" hidden>
+                    <div class="inspector-heading">
+                        <strong id="part-name"></strong>
+                        <button type="button" id="deselect" aria-label="Close component settings">×</button>
+                    </div>
+                    <label id="value-field">
+                        <span id="value-label"></span>
+                        <input id="part-value" type="number" min="0.01" max="100000000" step="any">
+                    </label>
+                    <div class="generator-controls" id="generator-controls" hidden>
+                        <label>Waveform <select id="generator-waveform"><option value="sine">Sine</option><option value="square">Square</option><option value="triangle">Triangle</option></select></label>
+                        <label>Amplitude (V peak) <input id="generator-amplitude" type="number" min="0" max="100" step="any"></label>
+                        <label>DC offset (V) <input id="generator-offset" type="number" min="-100" max="100" step="any"></label>
+                        <label id="generator-duty-field">Duty cycle (%) <input id="generator-duty" type="number" min="1" max="99" step="any"></label>
+                    </div>
+                    <label id="mode-field">Measurement
+                        <select id="meter-mode">
+                            <option value="V">Voltage</option>
+                            <option value="A">Current</option>
+                            <option value="Ω">Resistance</option>
+                        </select>
+                    </label>
+                    <button type="button" id="switch-state">Toggle switch</button>
+                    <button type="button" id="open-scope" hidden>Open oscilloscope</button>
+                    <div class="inspector-actions">
+                        <button type="button" id="rotate">Rotate</button>
+                        <button type="button" id="delete">Delete</button>
+                    </div>
+                </section>
+                <section class="scope-panel" id="scope-panel" aria-labelledby="scope-title" hidden>
+                    <header><strong id="scope-title">Oscilloscope</strong><button type="button" id="close-scope" aria-label="Close oscilloscope">×</button></header>
+                    <canvas id="scope-screen" role="img" aria-label="Oscilloscope waveform"></canvas>
+                    <div class="scope-controls">
+                        <label>Time/div <select id="scope-time"><option value=".25">0.25 ms</option><option value=".5">0.5 ms</option><option value="1" selected>1 ms</option><option value="2">2 ms</option><option value="5">5 ms</option></select></label>
+                        <label class="scope-a">A V/div <select id="scope-a"><option>.2</option><option>.5</option><option selected>1</option><option>2</option><option>5</option><option>10</option></select></label>
+                        <label class="scope-b">B V/div <select id="scope-b"><option>.2</option><option>.5</option><option selected>1</option><option>2</option><option>5</option><option>10</option></select></label>
+                        <button type="button" id="hold-scope" aria-pressed="false">Hold</button>
+                    </div>
+                    <output id="scope-reading"></output>
+                </section>
+            </div>
+            <footer class="status-bar">
+                <output id="simulation-status" class="sim-status" aria-live="polite">Ready to simulate</output>
+                <div class="readings" id="readings" hidden>
+                    <span id="voltage-reading"></span><span id="current-reading"></span><span id="meter-reading"></span>
+                </div>
+            </footer>
+        </section>
+
+        <section id="component-study" hidden aria-label="Component study">
+            <nav id="study-tabs" aria-label="Choose component"></nav>
+            <div class="study-body">
+                <header class="study-title">
+                    <div><span id="study-family"></span><h1 id="study-name"></h1></div>
+                    <button id="study-reset" type="button">Reset</button>
+                </header>
+                <p id="study-description"></p>
+                <div class="study-figure">
+                    <div id="study-model" aria-hidden="true"></div>
+                    <div class="study-meter">
+                        <span id="study-quantity"></span>
+                        <output id="study-value"></output>
+                        <span id="study-formula"></span>
+                    </div>
+                </div>
+                <div id="study-controls"></div>
+                <section class="study-task">
+                    <div><strong id="study-progress"></strong><p id="study-goal"></p></div>
+                    <button type="button" id="study-check">Check answer</button>
+                    <output id="study-feedback" aria-live="polite"></output>
+                </section>
+            </div>
+            <footer class="study-footer">
+                <a href="/experiments.html?experiment=EXP_1_THEORY" target="_blank" rel="noopener">Component manual ↗</a>
+                <button type="button" id="study-build">Try in Free Work →</button>
+            </footer>
+        </section>
+
+        <section id="measurements" hidden aria-label="Measurements lab">
+            <nav aria-label="Measurement instruments">
+                <button id="scope-tab" aria-pressed="true">CRO &amp; Function Generator</button>
+                <button id="meter-tab" aria-pressed="false">Multimeter</button>
+                <button id="measure-reset">Reset</button>
+            </nav>
+            <div id="scope-view" class="instrument">
+                <div class="instrument-bar">
+                    <h2>Oscilloscope</h2>
+                    <select aria-label="Cursors" id="cursors">
+                        <option value="off">Cursors off</option><option value="time">Time cursors</option><option value="volts">Voltage cursors</option>
+                    </select>
+                    <button id="freeze">Hold</button>
+                    <button id="auto-scale">Auto scale</button>
+                </div>
+                <div class="trace"><canvas id="trace" aria-label="Generator waveform across ten time and eight voltage divisions"></canvas></div>
+                <output id="scope-data"></output>
+                <div class="settings">
+                    <label>Time per division<select id="time-scale"></select></label>
+                    <label>Volts per division<select id="volt-scale"></select></label>
+                </div>
+                <div class="instrument-bar">
+                    <h3>Function generator</h3>
+                    <select id="shape" aria-label="Waveform"><option>Sine</option><option>Square</option><option>Triangle</option></select>
+                    <button id="signal" aria-pressed="true">Output on</button>
+                </div>
+                <div class="settings">
+                    <label>Frequency <output id="hz-val"></output><input aria-label="Frequency" type="range" id="hz" min="10" max="5000" step="10" value="1000"></label>
+                    <label>Peak <output id="peak-val"></output><input aria-label="Peak amplitude" id="peak" type="range" min="0.1" max="10" step="0.1" value="3"></label>
+                    <label>Offset <output id="offset-val"></output><input aria-label="DC offset" id="offset" type="range" min="-5" max="5" step="0.1" value="0"></label>
+                </div>
+            </div>
+            <div id="meter-view" class="instrument" hidden>
+                <div class="instrument-bar">
+                    <h2>Multimeter</h2>
+                    <select id="meter-kind" aria-label="Measurement mode">
+                        <option value="V">DC voltage</option><option value="A">DC current</option><option value="R">Resistance</option><option value="AC">AC voltage</option>
+                    </select>
+                    <button id="swap">Swap probes</button>
+                </div>
+                <div class="lcd"><small id="meter-source"></small><output id="meter-value"></output><span id="meter-detail"></span></div>
+                <div id="probe-bench">
+                    <div class="probe-select">
+                        <button id="red-lead" aria-pressed="true">Red probe</button>
+                        <button id="black-lead" aria-pressed="false">Black probe</button>
+                    </div>
+                    <div id="terminals"></div>
+                    <p id="probe-help"></p>
+                </div>
+                <div class="settings" id="dc-settings">
+                    <label>Supply <output id="dc-val"></output><input aria-label="DC supply" id="dc" type="range" min="0" max="12" step="0.5" value="9"></label>
+                    <label>R1 <output id="r1-val"></output><input aria-label="R1" id="r1" type="range" min="100" max="5000" step="100" value="1000"></label>
+                    <label id="r2-label">R2 <output id="r2-val"></output><input aria-label="R2" id="r2" type="range" min="100" max="5000" step="100" value="1000"></label>
+                </div>
+            </div>
+            <footer><div><strong id="measure-progress"></strong><p id="measure-task"></p></div><button id="measure-check">Check answer</button></footer>
+        </section>
+
+        <section id="diode-study" hidden aria-label="PN junction diode">
+            <nav>
+                <button data-mat="SILICON">Silicon</button>
+                <button data-mat="GERMANIUM">Germanium</button>
+                <button id="pn-compare">Compare</button>
+                <button id="pn-reset">Reset</button>
+            </nav>
+            <div class="pn-heading"><h2>PN junction diode</h2><strong id="pn-state"></strong></div>
+            <div class="pn-display">
+                <div class="pn-chart"><canvas aria-label="V–I characteristics. Drag to adjust voltage or use the voltage slider."></canvas></div>
+                <div class="pn-info">
+                    <div class="pn-junction"><span>P</span><span>N</span><i></i></div>
+                    <div><small>Voltage</small><b id="pn-v"></b></div>
+                    <div><small>Current</small><b id="pn-i"></b></div>
+                    <small id="pn-note"></small>
+                </div>
+            </div>
+            <div class="pn-controls">
+                <button id="pn-minus" aria-label="Decrease voltage">−</button>
+                <input id="pn-volts" aria-label="Diode voltage in volts" type="range" min="-2" max="1" step=".01" value=".67">
+                <button id="pn-plus" aria-label="Increase voltage">+</button>
+                <button id="pn-zero">0 V</button>
+                <button id="pn-sweep">▶ Sweep</button>
+            </div>
+            <footer><strong id="pn-step"></strong><span id="pn-goal" aria-live="polite"></span><button id="pn-check">Check</button></footer>
+        </section>
+        <section id="bridge-study" hidden aria-label="Bridge rectifier">
+            <nav>
+                <button id="br-flip">Flip input</button>
+                <button id="br-filter" aria-pressed="false">Filter</button>
+                <button id="br-reset">Reset</button>
+            </nav>
+            <div class="br-title"><h2>Bridge rectifier</h2><strong id="br-state"></strong></div>
+            <div class="br-panels">
+                <div class="br-circuit">
+                    <svg viewBox="0 0 340 264" aria-label="Full-wave diode bridge with a 1 kiloohm load">
+                        <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+                            <path d="M24 131H66L154 43L242 131L154 219L66 131 M154 43H310V99l-7 5 14 10-14 10 14 10-14 10 14 10-7 5V219H154 M24 131V244H242V226Q258 219 242 212V131"/>
+                            <g id="br-cap"><path d="M275 43V123M262 123H288M262 137H288M275 137V219"/></g>
+                            <path id="br-flow"/>
+                            <circle cx="24" cy="187" r="18" fill="#edf3eb"/>
+                            <path d="M11 187q6-16 13 0t13 0"/>
+                        </g>
+                        <g fill="currentColor" font-size="16" font-weight="bold" text-anchor="middle">
+                            <text id="br-a" x="41" y="121"></text><text id="br-b" x="241" y="121"></text>
+                            <text x="310" y="33">+</text><text x="310" y="239">−</text>
+                            <text x="215" y="31">1 kΩ load</text><text x="154" y="138" id="br-pair"></text>
+                        </g>
+                        <g id="br-diodes"></g>
+                    </svg>
+                    <small>Tap a diode to open or repair it</small>
+                </div>
+                <div class="br-scope">
+                    <div><span>● AC input</span><span>● Output</span><span>50 Hz</span></div>
+                    <div class="br-chart"><canvas aria-label="Input and output voltage over 40 milliseconds. Drag to inspect."></canvas></div>
+                    <div class="br-values"><span>Live out<b id="br-live"></b></span><span>DC mean<b id="br-mean"></b></span><span>Ripple p–p<b id="br-ripple"></b></span></div>
+                </div>
+            </div>
+            <div class="br-controls">
+                <label>AC peak <output></output><input id="br-v" type="range" min="1" max="24" step=".1" value="9"></label>
+                <label>Diode drop <output></output><input id="br-d" type="range" min=".1" max="1" step=".05" value=".7"></label>
+                <label>Filter <output></output><input id="br-c" type="range" min="10" max="1000" step="10" value="100"></label>
+            </div>
+            <footer><strong id="br-step"></strong><span id="br-task" aria-live="polite"></span><button id="br-check">Check</button></footer>
+        </section>
+        <section id="amp-study" hidden aria-label="Common emitter amplifier">
+            <nav>
+                <button id="amp-c1" title="Input coupling">C1 on</button>
+                <button id="amp-c2" title="Emitter bypass">C2 on</button>
+                <button id="amp-reset">Reset</button>
+            </nav>
+            <div class="br-title"><h2>CE BJT amplifier</h2><strong id="amp-state"></strong></div>
+            <div class="br-panels">
+                <div class="br-circuit">
+                    <svg viewBox="0 0 340 258" aria-label="Common emitter amplifier. Select a component to adjust its value.">
+                        <g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round">
+                            <path d="M113 236V24H221V100L188 120M188 150L221 170V236M188 108V162M188 135H23V168M23 204V236H297V175H221M221 94H311M166 236V246M152 246H180M158 252H174"/>
+                            <circle cx="23" cy="186" r="18"/><path d="M10 186q6-16 13 0t13 0"/>
+                            <circle cx="202" cy="135" r="37"/>
+                            <path fill="currentColor" d="M215 166L202 164L208 155Z"/>
+                            <path stroke-width="5" d="M188 108V162"/>
+                        </g>
+                        <g fill="currentColor" font-size="15" font-weight="bold" text-anchor="middle">
+                            <text x="166" y="17">+12 V</text><text x="23" y="124">In</text><text x="299" y="84">Out</text>
+                            <text x="153" y="124">B</text><text x="249" y="115">C</text><text x="247" y="164">E</text>
+                            <circle cx="113" cy="135" r="4"/><circle cx="221" cy="94" r="4"/><circle cx="221" cy="175" r="4"/>
+                        </g>
+                        <g id="amp-parts"></g>
+                    </svg>
+                    <small id="amp-bias"></small>
+                </div>
+                <div class="br-scope">
+                    <div><button id="amp-in">Input</button><button id="amp-out">Output</button><span id="amp-time"></span></div>
+                    <div class="br-chart"><canvas tabindex="0" aria-label="AC waveforms with independent scales. Drag or use arrow keys to inspect."></canvas></div>
+                    <div class="br-values"><span>Input p–p<b id="amp-vin"></b></span><span>Output p–p<b id="amp-vout"></b></span><span title="Output peak-to-peak divided by input peak-to-peak">|Gain|<b id="amp-gain"></b></span></div>
+                </div>
+            </div>
+            <div class="br-controls">
+                <label>Input peak <output></output><input id="amp-level" type="range" min="10" max="200" value="10"></label>
+                <label>Frequency <output></output><input id="amp-freq" type="range" min="20" max="5000" step="10" value="50"></label>
+                <div><select id="amp-select" aria-label="Component"></select><output id="amp-value"></output><input aria-label="Component value" type="range" id="amp-part"></div>
+            </div>
+            <footer><strong id="amp-step"></strong><span id="amp-task" aria-live="polite"></span><button id="amp-check">Check</button></footer>
+        </section>
+        <section id="op-study" hidden aria-label="Op-amp linear applications">
+            <nav>
+                <button id="op-invert">Inverting</button>
+                <button id="op-direct">Non-inverting</button>
+                <button id="op-reset">Reset</button>
+            </nav>
+            <div class="br-title"><h2>741 op-amp</h2><strong id="op-state"></strong></div>
+            <div class="br-panels">
+                <div class="br-circuit">
+                    <svg viewBox="0 0 340 245" aria-label="741 feedback circuit">
+                        <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+                            <path d="M40 116H151M40 178H151M122 116V46H282V147H252M282 147H319"/>
+                            <path fill="#fffef7" stroke="#155646" d="M151 82L261 147L151 212Z"/>
+                            <g id="op-ground"><path d="M40 178V205M25 205H55M30 212H50M35 219H45"/></g>
+                            <g id="op-source"><circle cx="26" cy="116" r="17" fill="#fffef7"/><path d="M14 116q6-15 12 0t12 0"/></g>
+                        </g>
+                        <g fill="#155646">
+                            <circle cx="122" cy="116" r="4"/><circle cx="282" cy="147" r="4"/><circle cx="319" cy="147" r="4"/>
+                        </g>
+                        <g text-anchor="middle" font-weight="bold" fill="#193f37" font-size="16">
+                            <text id="op-source-label" x="26" y="88">Vin</text><text x="309" y="134">Vout</text>
+                            <text x="165" y="122" font-size="22">−</text><text x="165" y="185" font-size="22">+</text>
+                            <text x="198" y="153">741</text>
+                        </g>
+                        <g class="op-res" transform="translate(88 116)" tabindex="0" role="button" aria-label="Adjust Rin">
+                            <rect x="-26" y="-14" width="52" height="28" rx="6"/><path d="M-26 0h6l4-7 8 14 8-14 8 14 8-14 4 7h6"/>
+                            <text id="op-rin-label" y="-24"></text>
+                        </g>
+                        <g class="op-res" transform="translate(202 46)" tabindex="0" role="button" aria-label="Adjust Rf">
+                            <rect x="-26" y="-14" width="52" height="28" rx="6"/><path d="M-26 0h6l4-7 8 14 8-14 8 14 8-14 4 7h6"/>
+                            <text id="op-rf-label" y="-24"></text>
+                        </g>
+                    </svg>
+                    <small id="op-formula"></small>
+                </div>
+                <div class="br-scope">
+                    <div><button id="op-in">Input</button><button id="op-out">Output</button><span id="op-time"></span></div>
+                    <div class="br-chart"><canvas tabindex="0" aria-label="Input and output voltages. Drag or use arrow keys to inspect a sample."></canvas></div>
+                    <div class="br-values"><span>Input peak<b id="op-input"></b></span><span>Output peak<b id="op-output"></b></span><span>Ideal gain<b id="op-gain"></b></span></div>
+                </div>
+            </div>
+            <div class="br-controls">
+                <label>Input peak <output></output><input id="op-vin" type="range" min="0" max="10" step=".1" value="1"></label>
+                <label>Rin <output></output><input id="op-rin" type="range" min="1" max="100" value="10"></label>
+                <label>Rf <output></output><input id="op-rf" type="range" min="1" max="100" value="47"></label>
+                <label>Frequency <output></output><input id="op-freq" type="range" min="50" max="2000" step="50" value="500"></label>
+            </div>
+            <footer><strong id="op-step"></strong><span id="op-task" aria-live="polite"></span><button id="op-check">Check</button></footer>
+        </section>
+        <section id="logic-study" hidden aria-label="Digital logic and adders">
+            <nav>
+                <button data-logic="gate">Gates</button>
+                <button data-logic="half">Half adder</button>
+                <button data-logic="full">Full adder</button>
+                <button id="logic-reset">Reset</button>
+            </nav>
+            <div class="br-title">
+                <h2 id="logic-title">Logic gates</h2>
+                <select id="logic-gate" aria-label="Logic gate"></select>
+                <button id="logic-power" title="Switch power to the logic chips">Power on</button>
+            </div>
+            <div class="br-panels">
+                <div class="logic-board">
+                    <div><strong id="logic-model"></strong><span id="logic-status"></span></div>
+                    <svg id="logic-diagram" viewBox="0 0 420 244" aria-label="Live logic circuit"></svg>
+                    <div id="logic-equation"></div>
+                </div>
+                <div class="logic-panel">
+                    <div><strong>Truth table</strong><span id="logic-count"></span></div>
+                    <div id="logic-table" aria-label="Select an input combination"></div>
+                </div>
+            </div>
+            <div class="br-controls"><div id="logic-inputs"></div><button id="logic-next">Step →</button></div>
+            <footer><strong id="logic-step"></strong><span id="logic-task" aria-live="polite"></span><button id="logic-check">Check</button></footer>
+        </section>
+        <aside class="assistant" id="assistant" aria-labelledby="assistant-heading">
+            <header class="assistant-heading">
+                <h2 id="assistant-heading"><span class="spark" aria-hidden="true">✦</span> Lab assistant</h2>
+                <button type="button" id="assistant-close" aria-label="Close AI assistant" title="Close AI assistant">×</button>
+            </header>
+            <div class="assistant-modes" role="group" aria-label="Assistant mode">
+                <button type="button" data-mode="partner" aria-pressed="true">Lab Partner</button>
+                <button type="button" data-mode="tutor" aria-pressed="false">Tutor</button>
+            </div>
+            <section id="ade-guide" class="ade-guide" aria-label="Lab Partner practical steps" hidden>
+                <div class="ade-guide-heading"><strong id="ade-guide-progress"></strong>
+                    <button type="button" id="ade-kit">Place lab components</button></div>
+                <p id="ade-guide-step" aria-current="step"></p>
+                <p id="ade-guide-warning" role="status" hidden></p>
+                <output id="ade-guide-reading"></output>
+            </section>
+            <div id="chat" class="chat" role="log" aria-live="polite"></div>
+            <form class="composer" id="ask-form">
+                <input type="text" id="question" aria-label="Ask the assistant" placeholder="Ask about your circuit…" maxlength="1200" required>
+                <button type="submit" aria-label="Send message" title="Send message">↑</button>
+            </form>
+        </aside>
+    </main>
+    <iframe id="guided-lab" title="First Year experiment" hidden></iframe>
+</body>
+</html>

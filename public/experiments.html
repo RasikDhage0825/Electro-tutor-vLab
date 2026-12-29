@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electro-Tutor Virtual Lab</title>
+    <link rel="stylesheet" href="/utilities.css">
+    <link rel="stylesheet" href="/lab.css">
+</head>
+<body class="p-4 md:p-8 assistant-open">
+
+    <!-- Custom Modal for Alerts/Confirms (General) -->
+    <div id="custom-alert-modal" class="custom-modal hidden">
+        <div class="custom-modal-content">
+            <h3 id="modal-title" class="text-xl font-bold text-gray-800 mb-4">Notification</h3>
+            <p id="modal-message" class="text-gray-600 mb-6"></p>
+            <div id="modal-actions" class="flex justify-end space-x-3">
+                <!-- Buttons will be appended here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MOSFET Selection Modal -->
+    <div id="mosfet-selection-modal" class="custom-modal hidden">
+        <div class="custom-modal-content w-full sm:w-1/2">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Select MOSFET Model</h3>
+            <p class="text-gray-600 mb-4">Choose the transistor model for your experiment:</p>
+            <div class="mosfet-model-list mb-6">
+                <select id="mosfet-model-select" size="10" class="w-full h-full p-2 border-none focus:ring-0">
+                    <!-- Options populated by JS -->
+                </select>
+            </div>
+            <div class="flex justify-end">
+                <button id="place-mosfet-btn" class="bg-mosfet-color hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-150">
+                    Place Selected MOSFET
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- IC Selection Modal -->
+    <div id="ic-selection-modal" class="custom-modal hidden">
+        <div class="custom-modal-content w-full sm:w-1/2">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Select IC Logic Chip</h3>
+            <p class="text-gray-600 mb-4">Choose a 74LS series chip to place:</p>
+            <div class="ic-model-list mb-6">
+                <select id="ic-model-select" size="10" class="w-full h-full p-2 border-none focus:ring-0">
+                    <!-- Options populated by JS -->
+                </select>
+            </div>
+            <div class="flex justify-end">
+                <button id="place-ic-btn" class="bg-ic-color hover:bg-purple-700 text-white font-bold py-2 px-4 rounded transition duration-150">
+                    Place Selected IC
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-3xl font-extrabold text-slate-dark mb-6 border-b-4 border-primary-blue pb-2">
+            🔬 Electro-Tutor Virtual Lab: Professional Edition
+        </h1>
+
+        <div class="bg-white p-4 rounded-xl shadow-lg mb-4">
+            <label for="experiment-select" class="text-sm font-bold text-gray-700 block mb-2">Experiment Protocol Selection:</label>
+            <select id="experiment-select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+        <optgroup label="Year 1 Practical Syllabus">
+        <option value="EXP_1_THEORY">1. Study of Active &amp; Passive Components</option>
+        <option value="MEASUREMENTS">2. Measurements: CRO, Function Generator &amp; Multimeter</option>
+        <option value="DIODE_VI">3. V-I Characteristics of PN Junction Diode</option>
+        <option value="RECTIFIER">4. Rectifier Circuits: Bridge Rectifier DC Supply</option>
+        <option value="CE_AMPLIFIER">5. CE BJT Amplifier &amp; Gain Calculation</option>
+        <option value="OPAMP">6. Op-Amp Linear Applications</option>
+        <option value="LOGIC_GATES">7. Logic Gates &amp; Half/Full Adder</option>
+        </optgroup>
+        <optgroup label="Bonus Practice Circuits">
+        <option value="OHMS_LAW">Bonus: Ohm's Law (Series Circuit)</option>
+        <option value="MOSFET_SWITCH">Bonus: MOSFET Switching Circuit</option>
+        <option value="CS_AMPLIFIER">Bonus: Common Source Amplifier (DC Bias)</option>
+        <option value="DIGITAL_LOGIC">Bonus: Conceptual IC Testing</option>
+        </optgroup>
+            </select>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-6">
+            <h2 id="experiment-title" class="text-xl font-bold text-slate-dark mb-3"></h2>
+            <p class="text-sm text-gray-600">Objective: <span id="experiment-goal-text" class="font-bold text-primary-blue"></span></p>
+            <div id="circuit-controls" class="mt-4 flex flex-col sm:flex-row gap-4">
+                <button id="run-simulation" class="w-full sm:w-1/2 bg-success-green hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition duration-150">
+                    EXECUTE ANALYSIS
+                </button>
+                <button id="reset-circuit" class="w-full sm:w-1/2 bg-warning-red hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg transition duration-150">
+                    CLEAR WORKSPACE
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <div class="lg:col-span-1 space-y-6 lg:sticky lg:top-4">
+                <div id="component-library" class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-lg font-semibold text-slate-dark mb-4 border-b pb-2">Component Library</h3>
+                    
+                    <div class="space-y-4">
+                        <p class="font-bold text-sm text-gray-600">Power / Reference</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button id="add-battery" data-component="Battery" class="component-button bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                🔋 Source
+                            </button>
+                            <button id="add-vcc" data-component="VCC" class="component-button bg-red-800 hover:bg-red-900 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                ⬆️ VCC Rail
+                            </button>
+                            <button id="add-ground" data-component="Ground" class="component-button bg-slate-dark hover:bg-gray-700 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                ⬇️ Ground
+                            </button>
+                        </div>
+
+                        <p class="font-bold text-sm text-gray-600">Passive / Loads</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button id="add-resistor" data-component="Resistor" class="component-button bg-gray-500 hover:bg-gray-600 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                〰️ Resistor
+                            </button>
+                            <button id="add-capacitor" data-component="Capacitor" class="component-button bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                || Capacitor
+                            </button>
+                            <button id="add-inductor" data-component="Inductor" class="component-button bg-yellow-700 hover:bg-yellow-800 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                ⍛ Inductor
+                            </button>
+                        </div>
+                        
+                        <p class="font-bold text-sm text-gray-600">Active / Logic</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button id="add-led" data-component="LED" class="component-button bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                💡 LED
+                            </button>
+                            <button id="add-switch" data-component="Switch" class="component-button bg-slate-500 hover:bg-slate-600 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                🔌 Switch
+                            </button>
+                            <button id="add-mosfet" data-component="MOSFET" class="component-button bg-mosfet-color hover:bg-blue-700 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                ⏁ MOSFET
+                            </button>
+                        </div>
+                        
+                        <p class="font-bold text-sm text-gray-600">Digital / Measurement</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button id="add-multimeter" data-component="Multimeter" class="component-button bg-meter-color hover:bg-indigo-700 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                🎛️ Multimeter
+                            </button>
+                             <button id="add-digital-in" data-component="DigitalInput" class="component-button bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                👆 Digital In
+                            </button>
+                             <button id="add-digital-out" data-component="DigitalOutput" class="component-button bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-1 rounded-lg text-xs">
+                                💡 Digital Out
+                            </button>
+                        </div>
+
+                        <p class="font-bold text-sm text-gray-600">Integrated Circuits</p>
+                        <button id="add-ic" data-component="IC" class="component-button bg-ic-color hover:bg-purple-700 text-white font-medium py-2 px-4 rounded-lg text-sm col-span-2 w-full">
+                            <span role="img" aria-label="ic">⚙️</span> IC Logic Chip (Select Model)
+                        </button>
+
+
+                        <!-- Wire remains simple -->
+                        <button id="add-wire" data-component="Wire" class="component-button bg-secondary-yellow hover:bg-yellow-400 text-slate-dark font-medium py-2 px-4 rounded-lg text-sm col-span-2 w-full">
+                            <span role="img" aria-label="wire">➖</span> Connect Wire
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Selected Component Editor -->
+                <div id="component-editor-card" class="bg-white p-6 rounded-xl shadow-lg hidden">
+                    <h3 class="text-lg font-semibold text-slate-dark mb-4 border-b pb-2">Component Properties: <span id="editor-component-type" class="font-bold text-primary-blue"></span></h3>
+                    
+                    <div id="multimeter-mode-selector" class="hidden space-y-2">
+                        <span class="text-gray-700 block font-semibold">Measurement Mode:</span>
+                        <select id="editor-multimeter-mode" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                            <option value="None">-- Select Mode --</option>
+                            <option value="V">Voltmeter (V)</option>
+                            <option value="A">Ammeter (A)</option>
+                            <option value="Ω">Ohmmeter (Ω)</option>
+                        </select>
+                        <p class="text-xs text-gray-500 italic">Measure V across two nodes, A in series, and Ω with the circuit unpowered. The left terminal is the positive probe before rotation.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <label id="component-value-label" class="block">
+                            <span class="text-gray-700">Value (<span id="editor-unit">V</span>):</span>
+                            <input type="number" id="editor-component-value" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border" step="0.1" min="0.1" required>
+                        </label>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="save-component-value" class="w-full sm:w-1/3 bg-success-green hover:bg-green-600 text-white font-bold py-2 rounded-lg transition duration-150 text-sm">
+                                SAVE
+                            </button>
+                            <!-- Rotation Button Added Here -->
+                            <button id="rotate-component" class="w-full sm:w-1/3 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 rounded-lg transition duration-150 text-sm">
+                                ROTATE (90°)
+                            </button>
+                            <button id="delete-component" class="w-full sm:w-1/3 bg-warning-red hover:bg-red-600 text-white font-bold py-2 rounded-lg transition duration-150 text-sm">
+                                DELETE
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                <div id="main-canvas-anchor">
+                    <div id="canvas-container" class="w-full overflow-hidden rounded-xl shadow-2xl border-4 border-slate-300 bg-[#F8F8FF] transition-all">
+                        <canvas id="circuit-canvas" class="w-full" width="800" height="400"></canvas>
+                    </div>
+                </div>
+
+                <details id="digital-lab-guide" class="hidden bg-white rounded-xl p-4 shadow">
+                    <summary class="font-semibold cursor-pointer">Half and full adder wiring</summary>
+                    <p class="mt-2">Use a 74LS86 XOR and a 74LS08 AND. Power each chip with pin 14 on VCC and pin 7 on Ground.</p>
+                    <p class="mt-2">Half adder: wire inputs A and B to pins 1 and 2 on both chips. XOR pin 3 is Sum and AND pin 3 is Carry.</p>
+                    <p class="mt-2">Full adder: wire the first XOR output and Carry In to pins 4 and 5 on both chips. XOR pin 6 is Sum. Wire AND pins 3 and 6 into pins 1 and 2 on a powered 74LS32. OR pin 3 is Carry Out.</p>
+                </details>
+
+                <section id="op-amp-lab" class="hidden bg-white p-5 rounded-xl shadow space-y-4" aria-labelledby="op-amp-heading">
+                    <h3 id="op-amp-heading" class="text-lg font-bold">741 Op-Amp Lab</h3>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <label class="block">Configuration
+                            <select id="op-amp-mode" class="block w-full rounded border p-2">
+                                <option value="inverting">Inverting</option>
+                                <option value="non-inverting">Non-inverting</option>
+                            </select>
+                        </label>
+                        <label class="block">Input or ground resistor (kΩ)
+                            <input id="op-amp-rin" type="number" class="block w-full rounded border p-2" min="1" max="100" step="1" value="10">
+                        </label>
+                        <label class="block">Feedback resistor (kΩ)
+                            <input id="op-amp-rf" type="number" class="block w-full rounded border p-2" min="1" max="100" step="1" value="47">
+                        </label>
+                        <label class="block">Input amplitude (V peak)
+                            <input id="op-amp-vin" type="number" class="block w-full rounded border p-2" min="0" max="10" step="0.1" value="1">
+                        </label>
+                    </div>
+                    <p id="op-amp-wiring" class="text-sm"></p>
+                    <output id="op-amp-result" class="block font-mono" aria-live="polite"></output>
+                    <canvas id="op-amp-trace" width="720" height="280" class="w-full rounded bg-slate-900" role="img" aria-label="Sine input and amplifier output waveforms"></canvas>
+                    <p class="text-sm"><span class="text-blue-700 font-semibold">Blue · Input</span> <span class="ml-4 text-green-700 font-semibold">Green · Output</span></p>
+                    <p class="text-sm text-slate-600">Low-frequency model with ±15 V supplies and an assumed ±12 V output swing. Waveform clipping appears when the calculated output exceeds that swing.</p>
+                </section>
+
+                <div id="measurements-panel" class="hidden bg-white rounded-xl shadow-2xl border-4 border-slate-300 flex flex-col items-center justify-center text-center p-12" style="min-height: 300px;">
+                    <span class="text-5xl mb-4">📟</span>
+                    <h3 class="text-xl font-bold text-slate-700 mb-2">Measurements Lab</h3>
+                    <p class="text-gray-500 max-w-md mb-4">The CRO, Function Generator, and Digital Multimeter live in their own dedicated instrument window - just like Experiment 1.</p>
+                    <button onclick="openMeasurementsLab()" class="bg-primary-blue hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition duration-150 shadow-lg">
+                        🔬 Open Measurements Lab
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="simulation-results-card" class="bg-slate-dark text-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-bold mb-3 flex items-center border-b border-gray-600 pb-2">
+                            <span role="img" aria-label="output-meter" class="mr-2 text-secondary-yellow">📊</span> ANALOG RESULTS
+                        </h3>
+                        <div id="simulation-output" class="text-lg font-mono space-y-2">
+                            <p>Source Voltage (V_src): <span id="output-v" class="font-semibold text-blue-400">0.00 V</span></p>
+                            <p>Total Resistance (R_total): <span id="output-r" class="font-semibold text-gray-400">0.00 Ω</span></p>
+                            <p>Total Current (I): <span id="output-i" class="font-semibold text-success-green">0.0000 A</span></p>
+                            <p id="multimeter-reading-output" class="text-xl font-bold text-secondary-yellow mt-4">MULTIMETER: --</p>
+                            <p id="simulation-status" class="font-bold text-warning-red text-sm">STATUS: Open Circuit / Standby</p>
+                        </div>
+                    </div>
+
+                    <!-- Digital Interface Panel (Right half) -->
+                    <div id="digital-interface-panel" class="bg-white p-6 rounded-xl shadow-lg hidden">
+                        <p id="digital-status" class="text-sm mb-2" aria-live="polite"></p>
+                        <h3 class="text-xl font-bold text-slate-dark mb-3 flex items-center border-b pb-2">
+                            <span role="img" aria-label="digital-signals" class="mr-2 text-primary-blue">🔌</span> DIGITAL CONTROL
+                        </h3>
+                        <p class="text-sm text-gray-600 italic mb-3">Toggles signal states for I/O pins.</p>
+                        
+                        <!-- Inputs -->
+                        <div class="mb-4">
+                            <p class="text-md font-semibold text-primary-blue mb-2">Input Toggles (L/H)</p>
+                            <div id="digital-inputs-container" class="grid grid-cols-4 gap-2">
+                                <!-- Input Buttons populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Outputs -->
+                        <div>
+                            <p class="text-md font-semibold text-primary-blue mb-2">Output Indicators</p>
+                            <div id="digital-outputs-container" class="grid grid-cols-4 gap-2">
+                                <!-- Output Indicators populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div id="experiment-one-modal" class="fullscreen-modal hidden">
+    
+    <div class="exp1-header">
+        <div class="flex items-center">
+            <button onclick="toggleExp1Sidebar()" class="mr-4 p-2 bg-slate-800 hover:bg-slate-700 rounded text-white transition focus:outline-none" title="Toggle Menu">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+            <h2 class="text-2xl font-bold flex items-center">
+                <span class="mr-2">🔬</span> Exp 1: Components
+            </h2>
+        </div>
+        <button onclick="closeExperimentOne()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg transition">Close</button>
+    </div>
+
+    <div class="exp1-layout">
+        
+        <div class="exp1-sidebar" id="exp1-sidebar">
+            <div class="px-5 mb-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Library</div>
+            <button onclick="showExp1Tab('resistor', this)" class="active-tab">Resistors</button>
+            <button onclick="showExp1Tab('capacitor', this)">Capacitors</button>
+            <button onclick="showExp1Tab('inductor', this)">Inductors</button>
+            <button onclick="showExp1Tab('switch', this)">Switches</button>
+            <button onclick="showExp1Tab('semicon', this)">Semiconductors</button>
+            
+            <button onclick="showExp1Tab('workplace', this)" id="btn-tab-workplace" class="mt-4 border-t border-slate-600 pt-4 text-yellow-400 hover:text-yellow-300 font-bold">
+                🛠️ Practical Sandbox
+            </button>
+        </div>
+        <div class="exp1-center">
+            
+            <div id="tab-resistor" class="component-section">
+                <div class="flex items-center justify-between border-b-2 border-slate-300 mb-4 pb-2">
+                    <h2 class="text-2xl font-extrabold text-slate-800">1. Resistors</h2>
+                    <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded border border-blue-200">PASSIVE</span>
+                </div>
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-xl text-primary-blue">Carbon Film Resistor</h3>
+                            <button onclick="loadWorkplace('RESISTOR')" class="text-xs bg-yellow-100 text-yellow-800 px-3 py-1 rounded hover:bg-yellow-200 transition font-bold border border-yellow-300 shadow-sm">
+                                🛠️ Test on Bench
+                            </button>
+                        </div>
+                        <div class="xray-wrapper mb-3 mt-1" id="xray-resistor"> 
+                            <div class="xray-layer xray-symbol">
+                                <svg width="200" height="100" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                    <line x1="10" y1="50" x2="40" y2="50" class="svg-symbol" />
+                                    <polyline points="40,50 50,20 70,80 90,20 110,80 130,20 150,80 160,50" class="svg-symbol" />
+                                    <line x1="160" y1="50" x2="190" y2="50" class="svg-symbol" />
+                                    <text x="100" y="95" font-family="monospace" font-size="14" fill="#94a3b8" text-anchor="middle">IEC 60617: R</text>
+                                </svg>
+                            </div>
+                            <div class="xray-layer xray-real" style="width: 50%;">
+                                <div class="xray-inner-content">
+                                    <div style="position:relative; display:flex; align-items:center;">
+                                        <div class="css-lead left"></div>
+                                        <div class="css-resistor-body">
+                                            <div class="css-band band-brown"></div>
+                                            <div class="css-band band-black"></div>
+                                            <div class="css-band band-red"></div>
+                                            <div class="css-band band-gold"></div>
+                                        </div>
+                                        <div class="css-lead right"></div>
+                                    </div>
+                                    <div class="absolute bottom-2 left-2 bg-white/80 px-2 py-0.5 rounded text-xs font-mono border border-slate-300">View: Physical</div>
+                                </div>
+                            </div>
+                            <input type="range" min="0" max="100" value="50" class="xray-slider-input" oninput="updateXray(this, 'xray-resistor')">
+                        </div>
+                        <div class="assistant-info-box">
+                            <div id="info-resistor" class="assistant-content"></div>
+                            <div class="assistant-input-area">
+                                <input type="text" id="query-resistor" placeholder="Ask about resistors..." class="flex-grow text-xs p-2 border rounded bg-white focus:outline-none focus:border-blue-400">
+                                <button onclick="askComponentAssistant('resistor')" class="bg-primary-blue text-white px-3 py-1 rounded text-xs hover:bg-blue-600 transition">Ask</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-capacitor" class="component-section hidden">
+                <div class="flex items-center justify-between border-b-2 border-slate-300 mb-4 pb-2">
+                    <h2 class="text-2xl font-extrabold text-slate-800">2. Capacitors</h2>
+                    <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded border border-blue-200">PASSIVE</span>
+                </div>
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-xl text-primary-blue">Ceramic Capacitor</h3>
+                            <button onclick="loadWorkplace('CAPACITOR')" class="text-xs bg-yellow-100 text-yellow-800 px-3 py-1 rounded hover:bg-yellow-200 transition font-bold border border-yellow-300 shadow-sm">
+                                🛠️ Test on Bench
+                            </button>
+                        </div>
+                        <div class="xray-wrapper mb-3 mt-1" id="xray-cap">
+                            <div class="xray-layer xray-symbol">
+                                <svg width="200" height="100" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                    <line x1="40" y1="50" x2="90" y2="50" class="svg-symbol" />
+                                    <line x1="90" y1="20" x2="90" y2="80" class="svg-symbol" />
+                                    <line x1="110" y1="20" x2="110" y2="80" class="svg-symbol" />
+                                    <line x1="110" y1="50" x2="160" y2="50" class="svg-symbol" />
+                                    <text x="100" y="95" font-family="monospace" font-size="14" fill="#94a3b8" text-anchor="middle">IEC 60617: C</text>
+                                </svg>
+                            </div>
+                            <div class="xray-layer xray-real" style="width: 50%;">
+                                <div class="xray-inner-content">
+                                    <div style="width:60px; height:60px; background:#d97706; border-radius:50%; border-bottom:4px solid #b45309; position:relative; z-index:2; box-shadow:0 10px 10px rgba(0,0,0,0.2); display:flex; align-items:center; justify-content:center; color:black; font-family:monospace; font-weight:bold; font-size:12px;">104</div>
+                                    <div style="position:absolute; top:55px; display:flex; gap:20px; z-index:1;">
+                                        <div style="width:4px; height:40px; background:linear-gradient(#94a3b8,#475569);"></div>
+                                        <div style="width:4px; height:40px; background:linear-gradient(#94a3b8,#475569);"></div>
+                                    </div>
+                                    <div class="absolute bottom-2 left-2 bg-white/80 px-2 py-0.5 rounded text-xs font-mono border border-slate-300">View: Physical</div>
+                                </div>
+                            </div>
+                            <input type="range" min="0" max="100" value="50" class="xray-slider-input" oninput="updateXray(this, 'xray-cap')">
+                        </div>
+                        <div class="assistant-info-box">
+                            <div id="info-capacitor" class="assistant-content"></div>
+                            <div class="assistant-input-area">
+                                <input type="text" id="query-capacitor" placeholder="Ask about capacitors..." class="flex-grow text-xs p-2 border rounded bg-white focus:outline-none focus:border-blue-400">
+                                <button onclick="askComponentAssistant('capacitor')" class="bg-primary-blue text-white px-3 py-1 rounded text-xs hover:bg-blue-600 transition">Ask</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-inductor" class="component-section hidden">
+                <div class="flex items-center justify-between border-b-2 border-slate-300 mb-4 pb-2">
+                    <h2 class="text-2xl font-extrabold text-slate-800">3. Inductors</h2>
+                    <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded border border-blue-200">PASSIVE</span>
+                </div>
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-xl text-primary-blue">Air Core Inductor</h3>
+                        </div>
+                        <div class="xray-wrapper mb-3 mt-1" id="xray-ind">
+                            <div class="xray-layer xray-symbol">
+                                <svg width="200" height="100" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M 30 50 Q 50 20 70 50 Q 90 20 110 50 Q 130 20 150 50 Q 170 20 190 50" class="svg-symbol" />
+                                    <line x1="10" y1="50" x2="30" y2="50" class="svg-symbol"/>
+                                    <text x="100" y="95" font-family="monospace" font-size="14" fill="#94a3b8" text-anchor="middle">IEC 60617: L</text>
+                                </svg>
+                            </div>
+                            <div class="xray-layer xray-real" style="width: 50%;">
+                                <div class="xray-inner-content">
+                                    <div style="font-size: 5rem; line-height: 1; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3));">🌀</div>
+                                    <div class="absolute bottom-2 left-2 bg-white/80 px-2 py-0.5 rounded text-xs font-mono border border-slate-300">View: Physical</div>
+                                </div>
+                            </div>
+                            <input type="range" min="0" max="100" value="50" class="xray-slider-input" oninput="updateXray(this, 'xray-ind')">
+                        </div>
+                        <div class="assistant-info-box">
+                            <div id="info-inductor" class="assistant-content"></div>
+                            <div class="assistant-input-area">
+                                <input type="text" id="query-inductor" placeholder="Ask about inductors..." class="flex-grow text-xs p-2 border rounded bg-white focus:outline-none focus:border-blue-400">
+                                <button onclick="askComponentAssistant('inductor')" class="bg-primary-blue text-white px-3 py-1 rounded text-xs hover:bg-blue-600 transition">Ask</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-switch" class="component-section hidden">
+                <div class="flex items-center justify-between border-b-2 border-slate-300 mb-4 pb-2">
+                    <h2 class="text-2xl font-extrabold text-slate-800">4. Switches</h2>
+                    <span class="bg-gray-100 text-gray-800 text-xs font-bold px-2 py-1 rounded border border-gray-300">ELECTROMECHANICAL</span>
+                </div>
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-xl text-primary-blue">SPST Switch</h3>
+                            <button onclick="loadWorkplace('SWITCH')" class="text-xs bg-yellow-100 text-yellow-800 px-3 py-1 rounded hover:bg-yellow-200 transition font-bold border border-yellow-300 shadow-sm">
+                                🛠️ Test on Bench
+                            </button>
+                        </div>
+                        <div class="xray-wrapper mb-3 mt-1" id="xray-sw">
+                            <div class="xray-layer xray-symbol">
+                                <svg width="200" height="100" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                    <line x1="20" y1="50" x2="70" y2="50" class="svg-symbol" />
+                                    <circle cx="70" cy="50" r="4" fill="#60a5fa" />
+                                    <line x1="70" y1="50" x2="120" y2="30" class="svg-symbol" />
+                                    <circle cx="130" cy="50" r="4" fill="#60a5fa" />
+                                    <line x1="130" y1="50" x2="180" y2="50" class="svg-symbol" />
+                                    <text x="100" y="95" font-family="monospace" font-size="14" fill="#94a3b8" text-anchor="middle">IEC: Switch (Open)</text>
+                                </svg>
+                            </div>
+                            <div class="xray-layer xray-real" style="width: 50%;">
+                                <div class="xray-inner-content">
+                                    <div style="width: 60px; height: 100px; background: #334155; border-radius: 8px; border: 4px solid #1e293b; position: relative; box-shadow: 0 10px 15px rgba(0,0,0,0.3);">
+                                        <div style="width: 20px; height: 50px; background: #cbd5e1; border-radius: 4px; position: absolute; left: 16px; top: -10px; box-shadow: 0 5px 5px rgba(0,0,0,0.5);"></div>
+                                    </div>
+                                    <div class="absolute bottom-2 left-2 bg-white/80 px-2 py-0.5 rounded text-xs font-mono border border-slate-300">View: Physical</div>
+                                </div>
+                            </div>
+                            <input type="range" min="0" max="100" value="50" class="xray-slider-input" oninput="updateXray(this, 'xray-sw')">
+                        </div>
+                        <div class="assistant-info-box">
+                            <div id="info-switch" class="assistant-content"></div>
+                            <div class="assistant-input-area">
+                                <input type="text" id="query-switch" placeholder="Ask about switches..." class="flex-grow text-xs p-2 border rounded bg-white focus:outline-none focus:border-blue-400">
+                                <button onclick="askComponentAssistant('switch')" class="bg-primary-blue text-white px-3 py-1 rounded text-xs hover:bg-blue-600 transition">Ask</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-semicon" class="component-section hidden">
+                <div class="flex items-center justify-between border-b-2 border-slate-300 mb-4 pb-2">
+                    <h2 class="text-2xl font-extrabold text-slate-800">5. Semiconductors</h2>
+                    <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded border border-red-200">ACTIVE</span>
+                </div>
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-xl text-primary-blue">PN Junction Diode</h3>
+                            <button onclick="loadWorkplace('DIODE')" class="text-xs bg-yellow-100 text-yellow-800 px-3 py-1 rounded hover:bg-yellow-200 transition font-bold border border-yellow-300 shadow-sm">
+                                🛠️ Test on Bench
+                            </button>
+                        </div>
+                        <div class="xray-wrapper mb-3 mt-1" id="xray-diode">
+                            <div class="xray-layer xray-symbol">
+                                <svg width="200" height="100" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                    <line x1="40" y1="50" x2="80" y2="50" class="svg-symbol" />
+                                    <polygon points="80,30 80,70 120,50" class="svg-symbol" fill="#1e293b" />
+                                    <line x1="120" y1="30" x2="120" y2="70" class="svg-symbol" />
+                                    <line x1="120" y1="50" x2="160" y2="50" class="svg-symbol" />
+                                    <text x="100" y="95" font-family="monospace" font-size="14" fill="#94a3b8" text-anchor="middle">IEC 60617: D</text>
+                                </svg>
+                            </div>
+                            <div class="xray-layer xray-real" style="width: 50%;">
+                                <div class="xray-inner-content">
+                                    <div style="position:relative; display:flex; align-items:center;">
+                                        <div class="css-lead left"></div>
+                                        <div style="width:80px; height:30px; background:#111827; border-radius:4px; display:flex; justify-content:flex-end; z-index:5; box-shadow:0 5px 10px rgba(0,0,0,0.3);">
+                                            <div style="width:12px; height:100%; background:#94a3b8; margin-right:10px;"></div>
+                                        </div>
+                                        <div class="css-lead right"></div>
+                                    </div>
+                                    <div class="absolute bottom-2 left-2 bg-white/80 px-2 py-0.5 rounded text-xs font-mono border border-slate-300">View: Physical</div>
+                                </div>
+                            </div>
+                            <input type="range" min="0" max="100" value="50" class="xray-slider-input" oninput="updateXray(this, 'xray-diode')">
+                        </div>
+                        <div class="assistant-info-box">
+                            <div id="info-diode" class="assistant-content"></div>
+                            <div class="assistant-input-area">
+                                <input type="text" id="query-diode" placeholder="Ask about diodes..." class="flex-grow text-xs p-2 border rounded bg-white focus:outline-none focus:border-blue-400">
+                                <button onclick="askComponentAssistant('diode')" class="bg-primary-blue text-white px-3 py-1 rounded text-xs hover:bg-blue-600 transition">Ask</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+           <div id="tab-workplace" class="component-section hidden h-[600px] flex-col">
+                <div class="flex items-center justify-between border-b-2 border-slate-300 mb-4 pb-2 shrink-0">
+                    <h2 class="text-2xl font-extrabold text-slate-800">🛠️ Practical Sandbox</h2>
+                    <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded border border-purple-300">REAL SIMULATION</span>
+                </div>
+                
+                <div class="flex gap-4 flex-1 overflow-hidden h-full">
+                    
+                    <div class="w-1/3 flex flex-col gap-3 h-full">
+                        
+                        <div class="bg-white p-3 rounded-xl shadow border border-gray-200">
+                            <h3 class="font-bold text-sm text-slate-800 mb-2 border-b pb-1">Parts Box</h3>
+                            <div class="grid grid-cols-3 gap-2 overflow-y-auto max-h-[200px] pr-1">
+                                <button onclick="startPlacing('Battery')" class="bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-700 transition">
+                                    <span class="text-lg">🔋</span><span>Battery</span>
+                                </button>
+                                <button onclick="startPlacing('Resistor')" class="bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-700 transition">
+                                    <span class="text-lg">🟫</span><span>Resistor</span>
+                                </button>
+                                <button onclick="startPlacing('Capacitor')" class="bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-700 transition">
+                                    <span class="text-lg">⏸️</span><span>Capacitor</span>
+                                </button>
+                                <button onclick="startPlacing('Diode')" class="bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-700 transition">
+                                    <span class="text-lg">⏩</span><span>Diode</span>
+                                </button>
+                                <button onclick="startPlacing('LED')" class="bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-700 transition">
+                                    <span class="text-lg">💡</span><span>LED</span>
+                                </button>
+                                <button onclick="startPlacing('Switch')" class="bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-700 transition">
+                                    <span class="text-lg">🔌</span><span>Switch</span>
+                                </button>
+                                <button onclick="startPlacing('Wire')" class="bg-yellow-50 hover:bg-yellow-100 hover:border-yellow-400 text-slate-800 transition">
+                                    <span class="text-lg">➖</span><span>Wire</span>
+                                </button>
+                                <button onclick="activateDeleteTool()" class="bg-red-50 hover:bg-red-100 hover:border-red-400 text-red-700 transition">
+                                    <span class="text-lg">🗑️</span><span>Delete</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-xl shadow border border-gray-200 flex flex-col flex-1 overflow-hidden">
+                            <h3 class="font-bold text-sm text-success-green mb-2 flex items-center border-b pb-1">
+                                <span class="mr-1">🤖</span> Lab Partner
+                            </h3>
+                            <div id="modal-friend-response" class="bg-green-50 flex-1 rounded p-2 overflow-y-auto mb-2 border border-green-100 text-xs leading-relaxed">
+                                <p class="text-gray-700 mb-1"><b>🤖 Partner:</b> I brought the main circuit canvas in here for you! Click a component above to place it.</p>
+                            </div>
+                            <div class="flex gap-1 mt-auto">
+                                <input type="text" id="modal-friend-query" placeholder="Ask for help wiring..." class="flex-grow text-xs p-1.5 border rounded border-gray-300 focus:outline-none focus:border-green-500">
+                                <button onclick="askModalFriend()" class="bg-success-green hover:bg-green-600 text-white px-3 py-1 rounded text-xs font-bold transition shadow-sm">Ask</button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="w-2/3 bg-white rounded-xl shadow-inner border-2 border-slate-300 flex flex-col relative overflow-hidden h-full">
+                        <div class="bg-slate-700 text-white text-xs font-bold py-2 px-3 flex justify-between items-center z-20 shadow">
+                            <span>Interactive Canvas</span>
+                            <div>
+                                <button onclick="executeAnalysis()" class="bg-success-green hover:bg-green-500 px-3 py-1 rounded text-white shadow transition mr-2">▶ Run Circuit</button>
+                                <button onclick="resetCircuit()" class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded text-white shadow transition">🗑️ Clear</button>
+                            </div>
+                        </div>
+                        <div id="modal-canvas-anchor" class="flex-1 relative w-full h-full bg-slate-50 overflow-hidden">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div> <div class="exp1-workplace" id="workplace-panel">
+            <div class="workplace-header">
+                <h3 class="text-xl font-mono font-bold">🛠️ TEST BENCH</h3>
+                <p class="text-xs text-gray-400">Status: Standby</p>
+            </div>
+            <div id="bench-content">
+                <p class="text-gray-400 text-center mt-10 text-sm">
+                    Select a component from the library and click <br> 
+                    <span class="text-yellow-400 font-bold">"Test on Bench"</span> <br>
+                    to open the calculator tool.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ====== MEASUREMENTS LAB (dedicated window, like Experiment 1) ====== -->
+<div id="measurements-modal" class="fullscreen-modal hidden">
+    <div class="exp1-header">
+        <div class="flex items-center">
+            <h2 class="text-2xl font-bold flex items-center">
+                <span class="mr-2">📟</span> Exp 2: Measurements Lab
+            </h2>
+        </div>
+        <button onclick="closeMeasurementsLab()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg transition">Close</button>
+    </div>
+
+    <div class="exp1-center" style="overflow-y:auto; padding: 24px;">
+        <div class="max-w-5xl mx-auto space-y-6">
+
+            <!-- ===== Bench Instrument: CRO + Function Generator front panel ===== -->
+            <div class="cro-instrument">
+                <div class="cro-instrument-brand">DSO-2000 <span>Dual Trace Oscilloscope</span></div>
+                <div class="flex flex-col lg:flex-row gap-5">
+                    <!-- Screen -->
+                    <div class="cro-screen-bezel">
+                        <!-- Delete Cursors bar - only visible while cursors are active -->
+                        <div id="cro-cursor-delete-bar" class="hidden flex justify-end mb-2">
+                            <button onclick="clearCursors()" class="cro-cursor-delete-btn">🗑 Delete Cursors</button>
+                        </div>
+                        <canvas id="cro-canvas" width="560" height="260"></canvas>
+
+                        <!-- Cursor reading table - only visible while cursors are active -->
+                        <div id="cro-cursor-readout" class="hidden mt-2">
+                            <p id="cro-cursor-readout-label" class="text-xs font-mono text-center text-slate-400 mb-1"></p>
+                            <div class="grid grid-cols-3 gap-2 text-xs font-mono text-center">
+                                <div class="cro-readout">A: <span id="cro-cursor-a-val" class="cro-readout-value">-</span></div>
+                                <div class="cro-readout">B: <span id="cro-cursor-b-val" class="cro-readout-value">-</span></div>
+                                <div class="cro-readout">Δ: <span id="cro-cursor-delta-val" class="cro-readout-value">-</span></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 mt-3 text-xs font-mono text-center">
+                            <div class="cro-readout">Vpp: <span id="cro-vpp" class="cro-readout-value">10.0 V</span></div>
+                            <div class="cro-readout">Freq: <span id="cro-freq" class="cro-readout-value">1000 Hz</span></div>
+                            <div class="cro-readout">Period: <span id="cro-period" class="cro-readout-value">1.00 ms</span></div>
+                        </div>
+                    </div>
+
+                    <!-- CRO controls (Run/Stop, Measure, Time/Div) -->
+                    <div class="cro-controls">
+                        <div class="flex gap-2">
+                            <button id="cro-run-toggle" class="cro-run-btn cro-run-active">⏸ STOP</button>
+                            <button id="cro-measure-toggle" class="cro-run-btn" onclick="toggleMeasureMenu()">📏 MEASURE</button>
+                        </div>
+                        <div id="cro-measure-submenu" class="hidden flex flex-col gap-2 cro-measure-submenu">
+                            <button class="cro-measure-btn" onclick="activateCursorMode('voltage')">⚡ Voltage / Amplitude</button>
+                            <button class="cro-measure-btn" onclick="activateCursorMode('time')">⏱ Time / Period / Freq</button>
+                        </div>
+                        <div class="cro-knob-group">
+                            <label class="cro-knob-label">TIME/DIV (ms)</label>
+                            <input type="range" id="fg-timediv" min="0.05" max="1" value="0.2" step="0.05" class="cro-slider">
+                            <span class="cro-knob-value" id="fg-timediv-label">0.2</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How to use cursors -->
+            <div class="bg-white p-3 rounded-xl shadow text-xs text-gray-600">
+                <strong class="text-slate-700">How to use Cursors:</strong>
+                Click <strong>MEASURE</strong>, then choose what to measure.
+                <strong>Voltage / Amplitude</strong> gives you two horizontal lines (drag them up/down) to measure the voltage between two points on the wave.
+                <strong>Time / Period / Freq</strong> gives you two vertical lines (drag them left/right) to measure the time between two points, plus the resulting period and frequency.
+                Click <strong>🗑 Delete Cursors</strong> above the screen to remove them.
+            </div>
+
+            <!-- ===== Bench Instrument: Function Generator front panel ===== -->
+            <div class="fg-instrument">
+                <div class="fg-instrument-brand">FG-100 <span>Function Generator</span></div>
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="fg-waveform-buttons">
+                        <button data-wave="sine" class="fg-wave-btn active" onclick="setFgWaveform('sine', this)">∿<br>SINE</button>
+                        <button data-wave="square" class="fg-wave-btn" onclick="setFgWaveform('square', this)">⊓⊔<br>SQUARE</button>
+                        <button data-wave="triangle" class="fg-wave-btn" onclick="setFgWaveform('triangle', this)">△<br>TRI</button>
+                    </div>
+                    <select id="fg-waveform" class="hidden"><option value="sine">Sine</option><option value="square">Square</option><option value="triangle">Triangle</option></select>
+
+                    <div class="cro-knob-group flex-1">
+                        <label class="cro-knob-label">FREQUENCY: <span id="fg-freq-label">1000</span> Hz</label>
+                        <input type="range" id="fg-frequency" min="10" max="5000" value="1000" step="10" class="cro-slider">
+                    </div>
+                    <div class="cro-knob-group flex-1">
+                        <label class="cro-knob-label">AMPLITUDE: <span id="fg-amp-label">5.0</span> V</label>
+                        <input type="range" id="fg-amplitude" min="0.5" max="10" value="5" step="0.5" class="cro-slider">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Digital Multimeter guidance (uses the shared circuit canvas) ===== -->
+            <div class="bg-white p-4 rounded-xl shadow-lg">
+                <h3 class="text-lg font-semibold text-slate-800 mb-2 border-b pb-2">🔢 Digital Multimeter: DC Voltage &amp; Resistance</h3>
+                <p class="text-sm text-gray-600">Close this window to use the multimeter on the circuit canvas. Start by measuring an unpowered resistor. Then switch to Voltmeter mode and add a battery across the resistor to measure voltage.</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ====== DIODE V-I CHARACTERISTICS LAB (dedicated window) ====== -->
+<div id="diode-vi-modal" class="fullscreen-modal hidden">
+    <div class="exp1-header">
+        <div class="flex items-center">
+            <h2 class="text-2xl font-bold flex items-center">
+                <span class="mr-2">⚛️</span> Exp 3: V-I Characteristics of PN Junction Diode
+            </h2>
+        </div>
+        <button onclick="closeDiodeLab()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg transition">Close</button>
+    </div>
+
+    <div class="exp1-center" style="overflow-y:auto; padding: 20px 28px;">
+        <div class="w-full space-y-5">
+
+            <!-- Damage banner - only visible once the diode fails -->
+            <div id="diode-damage-banner" class="hidden bg-red-900 border-2 border-red-500 text-red-200 rounded-xl p-4 flex items-center justify-between">
+                <span class="font-mono font-bold">⚠️ DEVICE FAILURE - the diode exceeded its safe rating and has been destroyed. It will no longer conduct correctly.</span>
+                <button onclick="replaceDiode()" class="bg-red-500 hover:bg-red-400 text-white font-bold py-2 px-4 rounded-lg">🔄 Replace Diode</button>
+            </div>
+
+            <!-- A. Material Selector -->
+            <div class="diode-instrument">
+                <div class="cro-instrument-brand">Diode Material <span>Choose the semiconductor</span></div>
+                <div class="flex gap-3">
+                    <button id="diode-mat-silicon" class="diode-mat-btn active" onclick="setDiodeMaterial('SILICON', this)">
+                        Silicon <span class="diode-mat-sub">(Vγ ≈ 0.7V)</span>
+                    </button>
+                    <button id="diode-mat-germanium" class="diode-mat-btn" onclick="setDiodeMaterial('GERMANIUM', this)">
+                        Germanium <span class="diode-mat-sub">(Vγ ≈ 0.3V)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+                <!-- B. Physical Depletion Region (animated) -->
+                <div class="diode-instrument">
+                    <div class="cro-instrument-brand">Inside the Crystal <span>Depletion Region - Live Carrier Motion</span></div>
+                    <canvas id="depletion-canvas" width="440" height="200" class="diode-crystal-canvas"></canvas>
+                    <p id="depletion-status" class="text-center font-mono text-xs mt-2 text-amber-400">Reverse Biased - Barrier WIDE - Blocked (0 mA)</p>
+                </div>
+
+                <!-- C. Live Forward+Reverse I-V Graph -->
+                <div class="diode-instrument">
+                    <div class="cro-instrument-brand">I-V Characteristics <span>Live Curve Tracer (mA scale)</span></div>
+                    <canvas id="diode-iv-canvas" width="440" height="260" class="diode-screen"></canvas>
+                    <div class="grid grid-cols-2 gap-2 mt-2 text-xs font-mono text-center">
+                        <div class="cro-readout">V<sub>D</sub>: <span id="diode-vd-readout" class="cro-readout-value">0.00 V</span></div>
+                        <div class="cro-readout">I<sub>D</sub>: <span id="diode-id-readout" class="cro-readout-value">0.00 mA</span></div>
+                    </div>
+                </div>
+
+                <!-- D. Reverse Bias Detail Graph -->
+                <div class="diode-instrument">
+                    <div class="cro-instrument-brand">Reverse Bias Detail <span>Leakage &amp; Breakdown (µA scale)</span></div>
+                    <canvas id="diode-reverse-canvas" width="440" height="260" class="diode-screen"></canvas>
+                    <div class="grid grid-cols-2 gap-2 mt-2 text-xs font-mono text-center">
+                        <div class="cro-readout">Leakage: <span id="diode-leak-readout" class="cro-readout-value">0.00 µA</span></div>
+                        <div class="cro-readout">V<sub>BR</sub>: <span id="diode-vbr-readout" class="cro-readout-value">-1.6 V</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bias Voltage Control -->
+            <div class="diode-instrument">
+                <label class="cro-knob-label">BIAS VOLTAGE (V<sub>D</sub>): <span id="diode-voltage-label">0.00</span> V</label>
+                <input type="range" id="diode-voltage-slider" min="-2" max="1" value="0" step="0.01" class="cro-slider w-full mt-2">
+                <div class="flex justify-between text-xs font-mono text-slate-400 mt-1">
+                    <span>-2.0V (Reverse - watch for breakdown)</span>
+                    <span>0V</span>
+                    <span>+1.0V (Forward - watch for overcurrent)</span>
+                </div>
+            </div>
+
+            <div class="bg-white p-3 rounded-xl shadow text-xs text-gray-600">
+                <strong class="text-slate-700">How this works:</strong>
+                Below the knee voltage the depletion barrier blocks current (watch holes and electrons get pushed away from the junction in reverse bias).
+                Past the knee (0.7V Silicon / 0.3V Germanium) the barrier collapses and holes/electrons cross and recombine at the junction - current shoots up.
+                Push forward voltage too far past the knee, or reverse voltage past the breakdown point (V<sub>BR</sub>), with no current-limiting resistor in the circuit,
+                and the diode will be permanently damaged - exactly like a real diode driven outside its safe ratings.
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ====== BRIDGE RECTIFIER LAB (dedicated window, like Experiment 3) ====== -->
+<div id="rectifier-lab-modal" class="fullscreen-modal hidden">
+    <div class="exp1-header">
+        <div class="flex items-center">
+            <h2 class="text-2xl font-bold flex items-center">
+                <span class="mr-2">🔌</span> Exp 4: Bridge Rectifier - DC Power Supply
+            </h2>
+        </div>
+        <button onclick="closeRectifierLab()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg transition">Close</button>
+    </div>
+
+    <div class="exp1-center" style="overflow-y:auto; padding: 24px;">
+        <div class="w-full max-w-[1700px] mx-auto space-y-5">
+
+            <!-- Core Question banner -->
+            <div class="bg-white p-3 rounded-xl shadow text-xs text-gray-600">
+                <strong class="text-slate-700">Core Question:</strong>
+                If you connect a DC battery backward to a normal device, it can fry the circuit. How can 4 diodes ensure the load
+                always gets the correct polarity, no matter how the battery is connected? Flip the polarity below and watch what
+                stays the same at the load.
+            </div>
+
+            <div class="flex flex-col xl:flex-row gap-5">
+
+                <!-- LEFT: Interactive Diamond Canvas (large) + Input Polarity below it -->
+                <div class="diode-instrument flex-[1.4]">
+                    <div class="cro-instrument-brand">Interactive Diamond Canvas <span>Click a diode to blow it / click again to repair</span></div>
+                    <svg id="rectifier-diagram-svg" viewBox="0 0 480 420" xmlns="http://www.w3.org/2000/svg" style="height:480px;"></svg>
+                    <p class="rect-fault-hint">Green + moving dashes = conducting (forward biased). Dim/red with a barrier icon = reverse biased. A red ✕ means blown (open-circuit) - click it again to repair.</p>
+
+                    <div class="mt-4 pt-4" style="border-top: 1px solid #333846;">
+                        <div class="cro-instrument-brand">Input Polarity <span>Source across A-B</span></div>
+                        <button id="rect-polarity-toggle" class="rect-toggle-btn" onclick="toggleRectifierPolarity()">
+                            ⇄ Reverse Input Polarity
+                        </button>
+                        <p id="rect-polarity-status" class="rect-fault-hint">Currently: Normal (A = +, B = −)</p>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Loop Tracer, Live Conduction Table, Quantifying Real vs Ideal - stacked side by side with canvas -->
+                <div class="flex-1 space-y-5">
+
+                    <!-- 1. Interactive Loop Tracer & Golden Rule Card -->
+                    <div class="diode-instrument">
+                        <div class="flex items-center justify-between">
+                            <div class="cro-instrument-brand" style="margin-bottom:0;">🔍 Current Path Loop Tracer</div>
+                            <span id="rect-tracer-step-label" class="rect-step-badge">Not started</span>
+                        </div>
+
+                        <div class="flex gap-2 mt-3">
+                            <button class="rect-trace-btn" onclick="rectStepTrace()">⏭ Step-by-Step Trace</button>
+                            <button id="rect-auto-animate-btn" class="rect-trace-btn" onclick="rectToggleAutoAnimate()">▶ Auto-Animate Current</button>
+                        </div>
+
+                        <p id="rect-path-summary" class="rect-path-summary">(+) Supply ➔ Node A ➔ D2 (ON) ➔ Top of R<sub>L</sub> ➔ D3 (ON) ➔ (−)</p>
+
+                        <div class="rect-golden-rules">
+                            ⚡ <b>The Two Golden Rules:</b><br>
+                            • <b>Positive (+) Output:</b> Always where the two Cathodes (D1, D2) point together at the top node.<br>
+                            • <b>Negative (−) Output:</b> Always where the two Anodes (D3, D4) point together at the bottom node.
+                        </div>
+
+                        <div class="rect-loss-banner mt-3">
+                            📊 <b style="color:#f1f5f9;">Voltage Drop Equation:</b><br>
+                            <span id="rect-trace-equation">V<sub>out</sub> = V<sub>in</sub> − (V<sub>D2</sub> + V<sub>D3</sub>) = 9.00V − 1.40V = <strong>7.60V</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Live Conduction Table -->
+                    <div class="diode-instrument">
+                        <div class="cro-instrument-brand">Live Conduction Table <span>Record these for your lab write-up</span></div>
+                        <table class="rect-table">
+                            <thead>
+                                <tr><th>Diode</th><th>State</th><th>Bias</th></tr>
+                            </thead>
+                            <tbody id="rect-conduction-tbody"></tbody>
+                        </table>
+                        <p class="rect-fault-hint">Output polarity at R<sub>L</sub>: <span id="rect-output-polarity" class="rect-state-on">+ at Top, − at Bottom</span></p>
+                    </div>
+
+                    <!-- 3. Quantifying Real vs Ideal Behavior (measurable) -->
+                    <div class="diode-instrument">
+                        <div class="cro-instrument-brand">Quantifying Real vs. Ideal Behavior <span>Change V<sub>in</sub> and watch V<sub>out</sub> update</span></div>
+
+                        <label class="cro-knob-label">INPUT VOLTAGE (V<sub>in</sub>): <span id="rect-vin-label">9.00</span> V</label>
+                        <input type="range" id="rect-vin-slider" min="1" max="24" value="9" step="0.1" class="cro-slider w-full mt-1" oninput="setRectifierVin(this.value)">
+
+                        <label class="cro-knob-label mt-3 block">DIODE FORWARD DROP (V<sub>D</sub>): <span id="rect-vd-label">0.70</span> V</label>
+                        <input type="range" id="rect-vd-slider" min="0.1" max="1.0" value="0.7" step="0.05" class="cro-slider w-full mt-1" oninput="setRectifierVd(this.value)">
+
+                        <div class="grid grid-cols-2 gap-2 text-xs font-mono text-center mt-4">
+                            <div class="cro-readout">V<sub>in</sub>: <span id="rect-vin-readout" class="cro-readout-value">9.00 V</span></div>
+                            <div class="cro-readout">V<sub>out</sub>: <span id="rect-vout-readout" class="cro-readout-value">7.60 V</span></div>
+                        </div>
+                        <div class="rect-loss-banner mt-3" id="rect-formula-box">
+                            V<sub>out</sub> = V<sub>in</sub> − 2×V<sub>D</sub> = 9.00 − 2×0.70 = <strong>7.60 V</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="bg-white p-3 rounded-xl shadow text-xs text-gray-600">
+                <strong class="text-slate-700">How this works:</strong>
+                Notice which diode terminals meet at the load's top node - two cathodes joined together form the positive
+                output terminal, no matter which pair is conducting. Each conducting diode drops one forward voltage, so the
+                load always loses <span class="font-bold">2 × V<sub>D</sub></span> compared to the source. Click a diode to
+                blow it and see one of the two conduction loops break.
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ====== BJT COMMON EMITTER AMPLIFIER LAB (dedicated window, like Exp 3/4) ====== -->
+<div id="ce-amp-modal" class="fullscreen-modal hidden">
+    <div class="exp1-header">
+        <div class="flex items-center gap-4">
+            <h2 class="text-2xl font-bold flex items-center">
+                <span class="mr-2">🔺</span> Exp 5: BJT Common Emitter Amplifier
+            </h2>
+            <span class="text-xs font-mono font-bold px-3 py-1 rounded-full bg-purple-900 text-purple-200 border border-purple-500">PHASE: 180° INV</span>
+        </div>
+        <button onclick="closeCEAmpLab()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg transition">Close</button>
+    </div>
+
+    <div class="exp1-center" style="overflow-y:auto; padding: 20px 28px;">
+        <div class="w-full space-y-5">
+
+            <!-- Layer 1: The Analogy -->
+            <div class="bg-blue-950 border border-blue-500 text-blue-100 rounded-xl p-3 text-sm font-mono flex items-center gap-3">
+                <span class="text-xl">💧</span>
+                <span>Think of the <strong class="text-blue-300">Base</strong> as a water-valve handle: a tiny turn there controls a massive rush of current between <strong class="text-blue-300">Collector</strong> and <strong class="text-blue-300">Emitter</strong>.</span>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <!-- Interactive Schematic (matches the reference circuit exactly) -->
+                <div class="diode-instrument">
+                    <div class="cro-instrument-brand">Circuit Diagram <span>R1 · RL · C1 · R2 · RE · C2</span></div>
+                    <svg id="ce-schematic-svg" viewBox="0 0 400 380" class="diode-screen" style="width:100%; height:auto; cursor:default;"></svg>
+                </div>
+
+                <!-- Combined single-panel scope: input + output overlaid, each toggleable,
+                     PLUS all component value controls live inside this same card. -->
+                <div class="diode-instrument">
+                    <div class="cro-instrument-brand flex items-center justify-between flex-wrap gap-2">
+                        <span>Live Amplifier Waveform <span>Input vs. amplified output, overlaid</span></span>
+                        <div class="flex gap-2">
+                            <button id="ce-show-in-toggle" class="cro-measure-btn active" onclick="toggleCEShowIn()" style="color:#60a5fa; border-color:#60a5fa;">👁 Input</button>
+                            <button id="ce-show-out-toggle" class="cro-measure-btn active" onclick="toggleCEShowOut()" style="color:#4ade80; border-color:#4ade80;">👁 Output</button>
+                            <button id="ce-scope-run-toggle" class="cro-run-btn cro-run-active" onclick="toggleCEScopeRun()">⏸ STOP</button>
+                        </div>
+                    </div>
+                    <canvas id="ce-scope-canvas" width="480" height="280" class="diode-screen"></canvas>
+
+                    <div class="mt-3">
+                        <div class="flex justify-between text-xs font-mono text-slate-400 mb-1">
+                            <span>DC BIAS POSITION (V<sub>C</sub>)</span>
+                            <span id="ce-bias-readout" class="cro-readout-value">4.58 V</span>
+                        </div>
+                        <div class="relative h-5 rounded-full overflow-hidden border border-slate-600" style="background: linear-gradient(90deg, #7f1d1d 0%, #b45309 12%, #166534 30%, #166534 70%, #b45309 88%, #7f1d1d 100%);">
+                            <div id="ce-bias-swing" class="absolute top-1 h-3 rounded bg-white/25" style="left: 36%; width: 4%;"></div>
+                            <div id="ce-bias-marker" class="absolute top-0 h-full w-1.5 bg-white rounded" style="left: 38%; box-shadow: 0 0 6px #fff;"></div>
+                        </div>
+                        <div class="flex justify-between text-xs font-mono mt-1">
+                            <span class="text-red-400">0V · saturation (bottom flattens)</span>
+                            <span class="text-red-400">V<sub>CC</sub> · cutoff (top flattens)</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mt-2 text-xs font-mono text-center">
+                        <div class="cro-readout">Voltage Gain (A<sub>v</sub>): <span id="ce-av-badge" class="cro-readout-value">-97.5×</span></div>
+                        <div class="cro-readout">Current Gain (β): <span id="ce-beta-badge" class="cro-readout-value">100×</span></div>
+                        <div class="cro-readout">Power Gain (A<sub>p</sub>): <span id="ce-power-badge" class="cro-readout-value">9750×</span></div>
+                    </div>
+                    <div id="ce-overdrive-warning" class="hidden text-center text-red-400 font-mono text-xs font-bold border border-red-500 bg-red-950 rounded-lg p-2 mt-2">
+                        ⚠️ OVERDRIVEN - output clipping at cutoff/saturation
+                    </div>
+
+                    <!-- Component Values, living right inside this same CRO card -->
+                    <div class="mt-4 pt-3 border-t border-slate-600">
+                        <div class="cro-knob-label mb-2">COMPONENT VALUES <span class="text-slate-400 font-normal">- change anything, the wave above reacts instantly</span></div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="ce-comp-control">
+                                <label class="cro-knob-label">R1</label>
+                                <div class="flex items-center gap-1 mt-1">
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('R1', -1)">−</button>
+                                    <span id="ce-r1-value" class="cro-readout-value flex-1 text-center">20.0 MΩ</span>
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('R1', 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="ce-comp-control">
+                                <label class="cro-knob-label">R2</label>
+                                <div class="flex items-center gap-1 mt-1">
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('R2', -1)">−</button>
+                                    <span id="ce-r2-value" class="cro-readout-value flex-1 text-center">10.0 MΩ</span>
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('R2', 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="ce-comp-control">
+                                <label class="cro-knob-label">RL</label>
+                                <div class="flex items-center gap-1 mt-1">
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('RL', -1)">−</button>
+                                    <span id="ce-rl-value" class="cro-readout-value flex-1 text-center">2.25 kΩ</span>
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('RL', 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="ce-comp-control">
+                                <label class="cro-knob-label">RE</label>
+                                <div class="flex items-center gap-1 mt-1">
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('RE', -1)">−</button>
+                                    <span id="ce-re-value" class="cro-readout-value flex-1 text-center">1.0 kΩ</span>
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('RE', 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="ce-comp-control">
+                                <label class="cro-knob-label">C1 (Input Coupling)</label>
+                                <div class="flex items-center gap-1 mt-1">
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('C1_UF', -1)">−</button>
+                                    <span id="ce-c1-value" class="cro-readout-value flex-1 text-center">10 µF</span>
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('C1_UF', 1)">+</button>
+                                </div>
+                                <button id="ce-c1-toggle" class="cro-run-btn cro-run-active w-full mt-1" onclick="toggleC1()">ON</button>
+                            </div>
+                            <div class="ce-comp-control">
+                                <label class="cro-knob-label">C2 (Emitter Bypass)</label>
+                                <div class="flex items-center gap-1 mt-1">
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('C2_UF', -1)">−</button>
+                                    <span id="ce-c2-value" class="cro-readout-value flex-1 text-center">10 µF</span>
+                                    <button class="cro-measure-btn" onclick="ceStepResistor('C2_UF', 1)">+</button>
+                                </div>
+                                <button id="ce-bypass-toggle" class="cro-run-btn cro-run-active w-full mt-1" onclick="toggleCeBypass()">ON</button>
+                            </div>
+                            <div class="ce-comp-control">
+                                <label class="cro-knob-label">INPUT AMPLITUDE: <span id="ce-vin-label">10</span> mV<sub>peak</sub></label>
+                                <input type="range" id="ce-vin-slider" min="10" max="200" value="10" step="1" class="cro-slider w-full mt-2">
+                            </div>
+                            <div class="ce-comp-control">
+                                <label class="cro-knob-label">INPUT FREQUENCY: <span id="ce-freq-label">50</span> Hz</label>
+                                <input type="range" id="ce-freq-slider" min="20" max="5000" value="50" step="10" class="cro-slider w-full mt-2">
+                            </div>
+                        </div>
+                        <button id="ce-reset-btn" class="cro-run-btn w-full mt-3" onclick="ceResetDefaults()">🔄 Reset All Values to Default</button>
+
+                        <div id="ce-hints-panel" class="hidden mt-3 pt-3 border-t border-slate-600">
+                            <div class="cro-knob-label mb-2">💡 CIRCUIT BEHAVIOR INSIGHTS <span class="text-slate-400 font-normal">- appears once a value has shifted 40%+ from default</span></div>
+                            <ul id="ce-hints-list" class="text-xs font-mono text-amber-300 space-y-1 list-disc pl-4"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 4: Data Summary Table -->
+            <div class="diode-instrument">
+                <div class="cro-instrument-brand">Output Data <span>For your lab report / viva</span></div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
+                    <div class="cro-readout">A<sub>v</sub> (Gain): <span id="ce-av-readout" class="cro-readout-value">-97.5</span></div>
+                    <div class="cro-readout">r<sub>e</sub> (Dynamic): <span id="ce-re-readout" class="cro-readout-value">18.5 Ω</span></div>
+                    <div class="cro-readout">V<sub>B</sub>: <span id="ce-vb-readout" class="cro-readout-value">2.11 V</span></div>
+                    <div class="cro-readout">V<sub>E</sub>: <span id="ce-ve-readout" class="cro-readout-value">1.41 V</span></div>
+                    <div class="cro-readout">I<sub>E</sub>: <span id="ce-ie-readout" class="cro-readout-value">1.41 mA</span></div>
+                    <div class="cro-readout">I<sub>C</sub> ≈ I<sub>E</sub>: <span id="ce-ic-readout" class="cro-readout-value">1.41 mA</span></div>
+                    <div class="cro-readout">V<sub>CE</sub>: <span id="ce-vce-readout" class="cro-readout-value">7.50 V</span></div>
+                    <div class="cro-readout">Rule: <span class="cro-readout-value" id="ce-formula-readout">A<sub>v</sub>=-R<sub>L</sub>/r<sub>e</sub></span></div>
+                </div>
+            </div>
+
+            <div class="bg-white p-3 rounded-xl shadow text-xs text-gray-600">
+                <strong class="text-slate-700">How this works:</strong>
+                Base current controls a much larger Collector current - a tiny wiggle at the valve, a big rush at the tank.
+                Because more Base voltage means MORE current pulled through R<sub>L</sub>, the Collector voltage actually
+                <span class="font-bold">drops</span> when the input rises - that's the 180° phase inversion.
+                C<sub>2</sub> gives AC signals a shortcut around R<sub>E</sub> straight to ground, unlocking much higher gain;
+                remove it and R<sub>E</sub> fights the signal, crushing the gain down to near unity.
+                Turn C<sub>1</sub> off and the AC signal can't even reach the Base at all - the output goes flat, showing why a coupling capacitor is essential.
+                Push the input amplitude too high and the output slams into V<sub>CC</sub> (cutoff) at the top and 0V (saturation) at the bottom - gain has limits.
+            </div>
+
+        </div>
+    </div>
+</div>
+
+    <button id="assistant-drawer-toggle" onclick="toggleAssistantDrawer()" title="Show/Hide Assistants" aria-controls="assistant-drawer" aria-expanded="true">🤖 ▶</button>
+    <div id="assistant-drawer">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-base font-bold text-slate-800">AI Assistants</h2>
+            <button onclick="toggleAssistantDrawer()" class="text-gray-400 hover:text-slate-700 text-xl font-bold leading-none px-2" title="Close">×</button>
+        </div>
+        <!-- 1. Teacher Assistant (Concept Explanation) -->
+        <div id="teacher-panel-container" class="bg-white p-4 rounded-xl shadow-lg mb-6">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-lg font-bold flex items-center text-primary-blue">
+                    <span role="img" aria-label="teacher" class="mr-2 text-xl">🎓</span> Teacher Assistant
+                </h3>
+                <button id="teacher-speak-toggle" class="text-gray-400 hover:text-primary-blue transition-colors font-bold text-lg p-1 border border-gray-200 rounded" title="Toggle Voice Explanation">
+                    <span id="speaker-icon">🔇</span>
+                </button>
+            </div>
+
+            <div id="teacher-response-area" class="teacher-panel p-3 mb-4 overflow-y-auto" style="max-height: 200px;">
+                <p class="chat-bubble text-gray-700 text-sm">I'm here to explain concepts. Click the speaker icon 🔇 to hear me talk!</p>
+            </div>
+            <div id="teacher-loading-indicator" class="hidden text-center mt-2">
+                <p class="text-sm text-primary-blue">Fetching conceptual data...</p>
+            </div>
+        </div>
+
+        <!-- 2. Friend Assistant (Real-Time Step-by-Step Guide) -->
+        <div id="friend-panel-container" class="bg-white p-4 rounded-xl shadow-lg">
+            <h3 class="text-lg font-bold mb-4 flex items-center text-success-green border-b pb-2">
+                <span role="img" aria-label="friend" class="mr-2 text-xl">🤖</span> Friend Assistant (Step-by-Step Guide)
+            </h3>
+            <div id="friend-response-area" class="friend-panel p-3 mb-4 overflow-y-auto" style="max-height: 180px;">
+                <p class="chat-bubble text-gray-700 text-sm">I'm your guide! To start, select an experiment from the dropdown above.</p>
+            </div>
+
+            <!-- Transcribed Text Output -->
+            <div id="transcribed-text-output" class="text-sm font-semibold text-gray-600 bg-gray-100 p-2 rounded-lg mb-2 hidden">
+                <!-- Transcription text will appear here -->
+            </div>
+
+            <!-- Text Input Query and Send Button -->
+            <div class="flex space-x-2 mb-2">
+                <input type="text" id="friend-text-query" placeholder="Ask a question or report an error..."
+                       class="flex-grow rounded-lg p-2 text-sm text-gray-800 focus:ring-primary-blue focus:border-primary-blue border border-gray-300">
+                <button id="send-friend-query-btn" class="bg-primary-blue hover:bg-blue-600 text-white font-bold py-2 px-3 rounded-lg transition duration-150 text-sm">
+                    Solve
+                </button>
+            </div>
+
+            <!-- Voice Input -->
+            <div class="flex flex-col gap-2">
+                <button id="start-voice-chat-btn" class="w-full bg-red-400 hover:bg-red-500 text-white font-bold py-2 rounded-lg transition duration-150">
+                    <span role="img" aria-label="mic">🎙️</span> START VOICE CHAT
+                </button>
+            </div>
+
+            <div id="friend-loading-indicator" class="hidden text-center mt-2">
+                <p class="text-sm text-primary-blue">Thinking...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assistant-drawer.js"></script>
+    <script src="/circuit-simulator.js"></script>
+    <script src="/diode-model.js"></script>
+    <script src="/ce-model.js"></script>
+    <script src="/lab.js"></script>
+    <script src="/op-amp.js"></script>
+</body>
+</html>
